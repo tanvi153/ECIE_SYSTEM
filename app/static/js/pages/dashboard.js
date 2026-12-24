@@ -14,25 +14,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!window.Plotly) return;
     const labels = ["Positive", "Negative"];
     const values = [kpis.positive_reviews, kpis.negative_reviews];
-    const colors = ["#10B981", "#F43F5E"];
+    const colors = ["#AEAC78", "#B54D3E"];
     if (kpis.neutral_reviews > 0) {
       labels.splice(1, 0, "Neutral");
       values.splice(1, 0, kpis.neutral_reviews);
-      colors.splice(1, 0, "#F59E0B");
+      colors.splice(1, 0, "#F2C46A");
     }
     Plotly.newPlot("chart-sentiment-split", [{
       x: labels,
       y: values,
       type: "bar",
-      marker: { color: colors, opacity: 0.9 },
+      marker: { color: colors },
       text: values.map((v) => formatNumber(v)),
       textposition: "auto",
     }], {
       margin: { t: 12, r: 12, b: 32, l: 48 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
-      font: { family: "Inter, sans-serif", color: "#52525b", size: 12 },
-      yaxis: { gridcolor: "#f4f4f5", zerolinecolor: "#e4e4e7" },
+      font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
+      yaxis: { gridcolor: "#ebe0c9", zerolinecolor: "#e4d8bf" },
     }, { responsive: true, displayModeBar: false });
   }
 
@@ -46,14 +46,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         x: ["Net Sentiment (%)", "Avg Rating (×20)"],
         y: [nssRow.store_value, ratingRow.store_value * 20],
         type: "bar",
-        marker: { color: "#18181B" },
+        marker: { color: "#4C4541" },
       },
       {
         name: "Monitored Stores Avg",
         x: ["Net Sentiment (%)", "Avg Rating (×20)"],
         y: [nssRow.platform_avg, ratingRow.platform_avg * 20],
         type: "bar",
-        marker: { color: "#D4D4D8" },
+        marker: { color: "#AEAC78" },
       },
     ], {
       barmode: "group",
@@ -61,8 +61,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       legend: { orientation: "h", y: 1.14 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
-      font: { family: "Inter, sans-serif", color: "#52525b", size: 12 },
-      yaxis: { gridcolor: "#f4f4f5", zerolinecolor: "#e4e4e7" },
+      font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
+      yaxis: { gridcolor: "#ebe0c9", zerolinecolor: "#e4d8bf" },
     }, { responsive: true, displayModeBar: false });
   }
 

@@ -27,15 +27,15 @@ document.addEventListener("DOMContentLoaded", () => {
         x: data.price_tiers.map((t) => t.tier),
         y: data.price_tiers.map((t) => t.avg_rating),
         type: "bar",
-        marker: { color: ["#d4d4d8", "#a1a1aa", "#52525b", "#18181b"] },
+        marker: { color: ["#e8d8b4", "#aeac78", "#f2c46a", "#4c4541"] },
         text: data.price_tiers.map((t) => t.avg_rating.toFixed(2)),
         textposition: "auto",
       }], {
         margin: { t: 12, r: 12, b: 56, l: 44 },
-        yaxis: { range: [2, 5], title: "Weighted Avg Rating (★)", gridcolor: "#f4f4f5" },
+        yaxis: { range: [2, 5], title: "Weighted Avg Rating (★)", gridcolor: "#ebe0c9" },
         paper_bgcolor: "transparent",
         plot_bgcolor: "transparent",
-        font: { family: "Inter, sans-serif", color: "#52525b", size: 12 },
+        font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
       }, { responsive: true, displayModeBar: false });
     }
   }
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!window.Plotly) return;
     const cats = [...new Set(data.category_sentiment.map((d) => d.category))];
     const sentiments = [...new Set(data.category_sentiment.map((d) => d.sentiment))];
-    const colorMap = { positive: "#10B981", neutral: "#F59E0B", negative: "#EF4444" };
+    const colorMap = { positive: "#AEAC78", neutral: "#F2C46A", negative: "#B54D3E" };
 
     const catTraces = sentiments.map((sent) => ({
       name: sent.charAt(0).toUpperCase() + sent.slice(1),
@@ -66,7 +66,8 @@ document.addEventListener("DOMContentLoaded", () => {
       plot_bgcolor: "transparent",
     }, { responsive: true, displayModeBar: false });
 
-    const trendTraces = cats.map((cat) => {
+    const trendTraces = cats.map((cat, idx) => {
+      const palette = ["#4C4541", "#AEAC78", "#F2C46A", "#B54D3E"];
       const pts = data.yearly_trends.filter((p) => p.category === cat);
       return {
         name: cat,
@@ -74,15 +75,18 @@ document.addEventListener("DOMContentLoaded", () => {
         y: pts.map((p) => p.avg_rating),
         mode: "lines+markers",
         type: "scatter",
+        line: { color: palette[idx % palette.length], width: 2.2 },
+        marker: { color: palette[idx % palette.length], size: 5 },
       };
     });
     Plotly.newPlot("chart-yearly-trend", trendTraces, {
       margin: { t: 20, r: 16, b: 40, l: 48 },
-      yaxis: { range: [2.5, 5], title: "Weighted Avg Rating (★)", gridcolor: "#e2e8f0" },
-      xaxis: { title: "Year" },
+      yaxis: { range: [2.5, 5], title: "Weighted Avg Rating (★)", gridcolor: "#ebe0c9" },
+      xaxis: { title: "Year", gridcolor: "#ebe0c9" },
       legend: { orientation: "h", y: 1.18 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
+      font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
     }, { responsive: true, displayModeBar: false });
   }
 

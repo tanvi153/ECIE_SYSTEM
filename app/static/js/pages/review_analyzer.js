@@ -63,8 +63,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
 
-      renderDriverChart("chart-xai-pos", res.top_positive, "#10B981", "No strong positive trigger words detected.");
-      renderDriverChart("chart-xai-neg", res.top_negative, "#EF4444", "No strong negative trigger words detected.");
+      renderDriverChart("chart-xai-pos", res.top_positive, "#AEAC78", "No strong positive trigger words detected.");
+      renderDriverChart("chart-xai-neg", res.top_negative, "#B54D3E", "No strong negative trigger words detected.");
     } catch (err) {
       showErrorBanner(errBox, err.message);
     } finally {

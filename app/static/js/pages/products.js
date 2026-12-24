@@ -52,11 +52,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
     Plotly.newPlot("chart-price-scatter", traces, {
       margin: { t: 16, r: 16, b: 44, l: 48 },
-      xaxis: { title: "Price ($)", gridcolor: "#e2e8f0" },
-      yaxis: { title: "Avg Rating (★)", range: [1, 5.2], gridcolor: "#e2e8f0" },
+      xaxis: { title: "Price ($)", gridcolor: "#ebe0c9" },
+      yaxis: { title: "Avg Rating (★)", range: [1, 5.2], gridcolor: "#ebe0c9" },
       legend: { orientation: "h", y: 1.15 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
+      font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
+      colorway: ["#4C4541", "#AEAC78", "#F2C46A", "#B54D3E", "#7F7D4F"],
     }, { responsive: true, displayModeBar: false });
   }
 

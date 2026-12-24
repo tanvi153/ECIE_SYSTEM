@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.Plotly) {
       const labels = s.has_neutral ? ["Positive", "Neutral", "Negative"] : ["Positive", "Negative"];
       const counts = s.has_neutral ? [s.positive_count, s.neutral_count, s.negative_count] : [s.positive_count, s.negative_count];
-      const colors = s.has_neutral ? ["#10B981", "#F59E0B", "#EF4444"] : ["#10B981", "#EF4444"];
+      const colors = s.has_neutral ? ["#AEAC78", "#F2C46A", "#B54D3E"] : ["#AEAC78", "#B54D3E"];
       Plotly.newPlot("chart-audit-dist", [{
         x: labels,
         y: counts,

@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       if (window.Plotly) {
-        const colorMap = { positive: "#10B981", neutral: "#F59E0B", negative: "#EF4444" };
+        const colorMap = { positive: "#AEAC78", neutral: "#F2C46A", negative: "#B54D3E" };
         const cats = [...new Set(overview.category_sentiment.map((d) => d.category))];
         const sents = [...new Set(overview.category_sentiment.map((d) => d.sentiment))];
         Plotly.newPlot("chart-admin-cat", sents.map((sent) => ({
@@ -81,6 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
           legend: { orientation: "h", y: 1.15 },
           paper_bgcolor: "transparent",
           plot_bgcolor: "transparent",
+          font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
         }, { responsive: true, displayModeBar: false });
 
         const topNames = [...new Set(overview.top_stores.map((d) => d.store_name))];
