@@ -169,6 +169,15 @@ The container runs as a non-root user (`appuser`) on port `8000` with a `/health
 
 ---
 
+## Documentation & Deployment
+
+- **Architecture Notes:** [`docs/architecture.md`](docs/architecture.md)
+- **ML Experiment Results & Transparency:** [`docs/results.md`](docs/results.md)
+- **Production Deployment Checklist & Screenshot Guide:** [`docs/deployment.md`](docs/deployment.md)
+- **Portal Screenshots:** Place browser captures in [`docs/screenshots/`](docs/screenshots/) (see guide in `docs/deployment.md`).
+
+---
+
 ## License & Academic Context
 
 - **Author:** Tanvi Singla
