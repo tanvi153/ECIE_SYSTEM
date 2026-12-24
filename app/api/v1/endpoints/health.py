@@ -10,13 +10,13 @@ Health & Readiness Endpoints for E-CIE FastAPI Backend.
 from datetime import datetime, timezone
 from typing import Dict
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import create_engine, text
 
 from app.api.v1.deps import get_app_settings
 from app.core.config import Settings
 from app.core.logging import get_logger
+from app.db.session import check_db_connectivity
 
 logger = get_logger("app.health")
 
@@ -24,24 +24,19 @@ root_health_router = APIRouter(tags=["Health"])
 api_health_router = APIRouter(prefix="/health", tags=["Health"])
 
 
-def check_database_connectivity(database_url: str) -> Dict[str, object]:
-    """Performs a short-timeout PostgreSQL liveness check (`SELECT 1`)."""
-    engine = None
+def check_database_connectivity(database_url: str, engine=None) -> Dict[str, object]:
+    """Checks PostgreSQL connectivity using the shared pooled engine when provided."""
+    if engine is not None:
+        return check_db_connectivity(engine)
+    from app.db.session import build_engine
+
+    temp_engine = None
     try:
-        engine = create_engine(
-            database_url,
-            pool_pre_ping=True,
-            connect_args={"connect_timeout": 3},
-        )
-        with engine.connect() as conn:
-            result = conn.execute(text("SELECT 1;")).scalar()
-            return {"status": "ok" if result == 1 else "error"}
-    except Exception as exc:
-        logger.warning("Database readiness check failed: %s", exc)
-        return {"status": "unavailable", "detail": type(exc).__name__}
+        temp_engine = build_engine(database_url)
+        return check_db_connectivity(temp_engine)
     finally:
-        if engine is not None:
-            engine.dispose()
+        if temp_engine is not None:
+            temp_engine.dispose()
 
 
 def _check_artifact(path) -> Dict[str, object]:
@@ -81,8 +76,12 @@ async def api_health(settings: Settings = Depends(get_app_settings)) -> Dict[str
     summary="API v1 readiness check",
     description="Checks PostgreSQL connectivity and ML artifact availability.",
 )
-async def api_readiness(settings: Settings = Depends(get_app_settings)) -> JSONResponse:
-    db_status = check_database_connectivity(settings.database_url)
+async def api_readiness(
+    request: Request,
+    settings: Settings = Depends(get_app_settings),
+) -> JSONResponse:
+    shared_engine = getattr(request.app.state, "db_engine", None)
+    db_status = check_database_connectivity(settings.database_url, engine=shared_engine)
     sentiment_status = _check_artifact(settings.sentiment_pipeline_path)
     recommender_status = _check_artifact(settings.recommender_model_path)
 

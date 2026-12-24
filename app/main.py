@@ -16,6 +16,7 @@ from app.api.v1.router import api_v1_router
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
+from app.db.session import dispose_db, init_db
 from app.middleware.request_logging import RequestLoggingMiddleware
 
 OPENAPI_TAGS = [
@@ -35,16 +36,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         application.state.settings = app_settings
+        application.state.db_engine = init_db(app_settings.database_url)
         logger.info(
-            "Starting %s v%s [env=%s, mode=%s]",
+            "Starting %s v%s [env=%s, mode=%s, db=%s]",
             app_settings.app_name,
             app_settings.app_version,
             app_settings.app_env,
             app_settings.analytics_data_mode,
+            app_settings.db_name,
         )
         try:
             yield
         finally:
+            dispose_db()
             logger.info("Shutting down %s", app_settings.app_name)
 
     application = FastAPI(
