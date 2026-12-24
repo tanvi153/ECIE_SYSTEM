@@ -67,6 +67,26 @@ class ValidationAppError(AppException):
         )
 
 
+class ConflictError(AppException):
+    def __init__(self, message: str = "Resource conflict.", details: Any = None) -> None:
+        super().__init__(
+            message,
+            status_code=status.HTTP_409_CONFLICT,
+            code="conflict",
+            details=details,
+        )
+
+
+class NotImplementedFeatureError(AppException):
+    def __init__(self, message: str = "This capability is scheduled for Phase 6 migration.", details: Any = None) -> None:
+        super().__init__(
+            message,
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            code="not_implemented",
+            details=details,
+        )
+
+
 class ServiceUnavailableError(AppException):
     def __init__(self, message: str = "Service temporarily unavailable.", details: Any = None) -> None:
         super().__init__(

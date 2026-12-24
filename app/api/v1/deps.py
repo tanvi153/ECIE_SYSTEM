@@ -1,16 +1,26 @@
 """
-Shared FastAPI Dependencies for API v1.
-
-Authentication and RBAC dependencies will be added here in Phase 5.
+Shared FastAPI Dependencies for API v1 (Settings, DB Session, Auth, RBAC, Tenant Scope).
 """
 
-from typing import Generator
+from dataclasses import dataclass
+from typing import Generator, Optional
 
-from fastapi import Request
+from fastapi import Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.core.exceptions import ForbiddenError, UnauthorizedError
+from app.db.models import AuthSession, MerchantAccount
 from app.db.session import get_db as _get_db
+from app.services.auth_service import enforce_store_scope, resolve_session
+
+
+@dataclass(frozen=True)
+class AuthContext:
+    """Authenticated principal and active server-side session."""
+
+    account: MerchantAccount
+    session: AuthSession
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -21,3 +31,47 @@ def get_app_settings(request: Request) -> Settings:
 def get_db() -> Generator[Session, None, None]:
     """Yields a transactional SQLAlchemy Session from the shared pool."""
     yield from _get_db()
+
+
+def _extract_raw_token(request: Request, settings: Settings) -> Optional[str]:
+    """Reads session token from explicit Authorization Bearer header or HttpOnly cookie."""
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.lower().startswith("bearer "):
+        return auth_header[7:].strip() or None
+    cookie_token = request.cookies.get(settings.session_cookie_name)
+    if cookie_token:
+        return cookie_token.strip()
+    return None
+
+
+def get_auth_context(
+    request: Request,
+    settings: Settings = Depends(get_app_settings),
+    db: Session = Depends(get_db),
+) -> AuthContext:
+    """Validates cookie/Bearer session and returns AuthContext (401/403 on failure)."""
+    raw_token = _extract_raw_token(request, settings)
+    if not raw_token:
+        raise UnauthorizedError("Authentication required.")
+    account, session_row = resolve_session(db, raw_token=raw_token)
+    return AuthContext(account=account, session=session_row)
+
+
+def get_current_user(auth: AuthContext = Depends(get_auth_context)) -> MerchantAccount:
+    """Returns the authenticated MerchantAccount."""
+    return auth.account
+
+
+def require_admin(user: MerchantAccount = Depends(get_current_user)) -> MerchantAccount:
+    """Restricts access to platform administrators (`role == 'admin'`)."""
+    if user.role != "admin":
+        raise ForbiddenError("Administrator privileges are required.")
+    return user
+
+
+def resolve_store_scope(
+    store_id: Optional[int] = Query(default=None, ge=1, description="Optional store_id (admins only; merchants are locked to their own store)."),
+    user: MerchantAccount = Depends(get_current_user),
+) -> Optional[int]:
+    """Resolves the authorized store_id for tenant-scoped endpoints."""
+    return enforce_store_scope(user, store_id)

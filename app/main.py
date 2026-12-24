@@ -20,10 +20,13 @@ from app.db.session import dispose_db, init_db
 from app.middleware.request_logging import RequestLoggingMiddleware
 
 OPENAPI_TAGS = [
-    {
-        "name": "Health",
-        "description": "Service liveness and dependency readiness probes.",
-    },
+    {"name": "Health", "description": "Service liveness and dependency readiness probes."},
+    {"name": "Authentication", "description": "Merchant/admin login, logout, profile, and revocable session endpoints."},
+    {"name": "Analytics", "description": "Tenant-scoped merchant KPIs, Voice of Customer, product matrix, benchmarks, and trends."},
+    {"name": "Admin", "description": "Platform administrator multi-store marketplace analytics."},
+    {"name": "Sentiment & XAI", "description": "Real-time review sentiment classification with structured XAI token attribution."},
+    {"name": "Bulk Audit", "description": "Batch review sentiment auditing (JSON, CSV/TSV/XLSX upload, CSV export)."},
+    {"name": "Recommendations", "description": "Content-based product recommendation engine with Smart Business ranking."},
 ]
 
 
