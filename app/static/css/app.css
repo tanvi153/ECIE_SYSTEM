@@ -1,26 +1,28 @@
 /* ==========================================================================
    E-CIE Merchant Intelligence Platform — Minimal Warm Editorial Design System
-   Palette: #FCF0DA (Cream) · #AEAC78 (Sage Olive) · #F2C46A (Honey) · #4C4541 (Espresso)
+   Palette: #F7EAE0 (Blush Linen) · #FFFFFF (Pure White) · #AEAC78 (Olive)
+            #F2C46A (Honey) · #4C4541 (Espresso)
    ========================================================================== */
 
 :root {
-  --cream: #fcf0da;
+  --linen: #f7eae0;
+  --cream: #f7eae0;
   --olive: #aeac78;
   --olive-deep: #7f7d4f;
-  --olive-soft: #f2f1e1;
+  --olive-soft: #f1f2e6;
   --honey: #f2c46a;
-  --honey-soft: #fdf2d6;
+  --honey-soft: #f9efe1;
   --espresso: #4c4541;
   --espresso-hover: #3d3734;
 
-  --bg-canvas: #fcf0da;
-  --bg-surface: #fffdf8;
-  --bg-subtle: #f5ebd4;
-  --bg-hover: #f3e6ca;
-  --bg-sidebar: #fffaf0;
-  --border-subtle: #e4d8bf;
-  --border-hairline: #ebe0c9;
-  --border-strong: #cfc1a5;
+  --bg-canvas: #f7eae0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2e4d9;
+  --bg-hover: #ede0d5;
+  --bg-sidebar: #fcf6f1;
+  --border-subtle: #dfcebf;
+  --border-hairline: #e8d9ce;
+  --border-strong: #cebaa9;
 
   --text-primary: #4c4541;
   --text-secondary: #685f59;
@@ -29,16 +31,16 @@
   --brand: #4c4541;
   --brand-hover: #3a3431;
   --accent: #b88a2e;
-  --accent-soft: #fdf2d6;
+  --accent-soft: #f9efe1;
 
   --success: #6f7c46;
-  --success-bg: #eff1e2;
+  --success-bg: #eff1e5;
   --success-text: #4f592f;
   --warning: #c69128;
-  --warning-bg: #fdf0cc;
+  --warning-bg: #faf0d7;
   --warning-text: #7c5812;
   --danger: #b54d3e;
-  --danger-bg: #fae9e6;
+  --danger-bg: #f8e8e5;
   --danger-text: #8c3428;
 
   --sidebar-width: 236px;
@@ -220,7 +222,7 @@ body.sidebar-collapsed .main-area { margin-left: var(--sidebar-collapsed); }
   position: sticky;
   top: 0;
   height: var(--topbar-height);
-  background: rgba(255, 250, 240, 0.88);
+  background: rgba(252, 246, 241, 0.88);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-hairline);
   padding: 0 28px;
@@ -417,7 +419,7 @@ body.sidebar-collapsed .main-area { margin-left: var(--sidebar-collapsed); }
 
 /* XAI Token Highlighting */
 .xai-box {
-  background: var(--bg-canvas);
+  background: #fcf6f1;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   padding: 16px 18px;
@@ -590,7 +592,7 @@ body.sidebar-collapsed .main-area { margin-left: var(--sidebar-collapsed); }
   border-radius: var(--radius);
   padding: 32px 20px;
   text-align: center;
-  background: var(--bg-canvas);
+  background: #fcf6f1;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .upload-zone.dragover { border-color: var(--brand); background: var(--bg-subtle); }
@@ -605,7 +607,7 @@ body.sidebar-collapsed .main-area { margin-left: var(--sidebar-collapsed); }
 .skeleton {
   height: 16px;
   border-radius: 5px;
-  background: linear-gradient(90deg, #f3e6ca 25%, #fcf0da 50%, #f3e6ca 75%);
+  background: linear-gradient(90deg, #ede0d5 25%, #f7eae0 50%, #ede0d5 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
 }

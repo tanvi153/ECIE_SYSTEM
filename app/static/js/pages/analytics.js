@@ -27,12 +27,12 @@ document.addEventListener("DOMContentLoaded", () => {
         x: data.price_tiers.map((t) => t.tier),
         y: data.price_tiers.map((t) => t.avg_rating),
         type: "bar",
-        marker: { color: ["#e8d8b4", "#aeac78", "#f2c46a", "#4c4541"] },
+        marker: { color: ["#e8d9ce", "#aeac78", "#f2c46a", "#4c4541"] },
         text: data.price_tiers.map((t) => t.avg_rating.toFixed(2)),
         textposition: "auto",
       }], {
         margin: { t: 12, r: 12, b: 56, l: 44 },
-        yaxis: { range: [2, 5], title: "Weighted Avg Rating (★)", gridcolor: "#ebe0c9" },
+        yaxis: { range: [2, 5], title: "Weighted Avg Rating (★)", gridcolor: "#efe2d8" },
         paper_bgcolor: "transparent",
         plot_bgcolor: "transparent",
         font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
@@ -81,8 +81,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     Plotly.newPlot("chart-yearly-trend", trendTraces, {
       margin: { t: 20, r: 16, b: 40, l: 48 },
-      yaxis: { range: [2.5, 5], title: "Weighted Avg Rating (★)", gridcolor: "#ebe0c9" },
-      xaxis: { title: "Year", gridcolor: "#ebe0c9" },
+      yaxis: { range: [2.5, 5], title: "Weighted Avg Rating (★)", gridcolor: "#efe2d8" },
+      xaxis: { title: "Year", gridcolor: "#efe2d8" },
       legend: { orientation: "h", y: 1.18 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",

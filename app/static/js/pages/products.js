@@ -52,8 +52,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
     Plotly.newPlot("chart-price-scatter", traces, {
       margin: { t: 16, r: 16, b: 44, l: 48 },
-      xaxis: { title: "Price ($)", gridcolor: "#ebe0c9" },
-      yaxis: { title: "Avg Rating (★)", range: [1, 5.2], gridcolor: "#ebe0c9" },
+      xaxis: { title: "Price ($)", gridcolor: "#efe2d8" },
+      yaxis: { title: "Avg Rating (★)", range: [1, 5.2], gridcolor: "#efe2d8" },
       legend: { orientation: "h", y: 1.15 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",

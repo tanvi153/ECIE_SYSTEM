@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
       font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
-      yaxis: { gridcolor: "#ebe0c9", zerolinecolor: "#e4d8bf" },
+      yaxis: { gridcolor: "#efe2d8", zerolinecolor: "#e8d9ce" },
     }, { responsive: true, displayModeBar: false });
   }
 
@@ -62,7 +62,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
       font: { family: "Inter, sans-serif", color: "#4c4541", size: 12 },
-      yaxis: { gridcolor: "#ebe0c9", zerolinecolor: "#e4d8bf" },
+      yaxis: { gridcolor: "#efe2d8", zerolinecolor: "#e8d9ce" },
     }, { responsive: true, displayModeBar: false });
   }
 
