@@ -171,14 +171,12 @@ def test_recommender_regression_parity_against_legacy(registry: MLRegistry):
 
 
 def test_no_streamlit_imports_in_new_backend_and_no_innerhtml_in_js():
-    app_dir = PROJECT_ROOT / "app"
     st_pattern = re.compile(r"^\s*(import|from)\s+streamlit\b", re.MULTILINE)
-    for py_file in app_dir.rglob("*.py"):
-        if py_file.name == "streamlit_app.py":
-            continue
-        assert not st_pattern.search(py_file.read_text(encoding="utf-8")), f"Streamlit leak in {py_file}"
+    for folder in (PROJECT_ROOT / "app", PROJECT_ROOT / "src"):
+        for py_file in folder.rglob("*.py"):
+            assert not st_pattern.search(py_file.read_text(encoding="utf-8")), f"Streamlit leak in {py_file}"
 
-    js_dir = app_dir / "static" / "js"
+    js_dir = PROJECT_ROOT / "app" / "static" / "js"
     for js_file in js_dir.rglob("*.js"):
         assert not re.search(r"\.innerHTML\b", js_file.read_text(encoding="utf-8")), f"Unsafe innerHTML in {js_file}"
 

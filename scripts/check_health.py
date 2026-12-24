@@ -1,44 +1,42 @@
 #!/usr/bin/env python3
 """
-System Health & Diagnostics Script for E-CIE.
-Verifies PostgreSQL database, ML sentiment pipeline, and recommender models.
+System Health & Diagnostics Script for E-CIE (FastAPI Edition).
+
+Verifies PostgreSQL database, ML sentiment pipeline, recommender index,
+and the running FastAPI readiness endpoint.
 """
 
+import json
 import sys
 from pathlib import Path
+import urllib.request
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config import (
-    DB_HOST,
-    DB_NAME,
-    DB_PASS,
-    DB_PORT,
-    DB_USER,
-    RECOMMENDER_MODEL_PATH,
-    SENTIMENT_PIPELINE_PATH,
-)
+from app.core.config import get_settings
 
 
 def check_all() -> int:
+    settings = get_settings()
     print("=" * 60)
-    print("🔍 E-CIE SYSTEM HEALTH & PRE-VIVA DIAGNOSTICS")
+    print("E-CIE SYSTEM HEALTH & DIAGNOSTICS (FastAPI)")
     print("=" * 60)
 
     issues = []
 
     # 1. Check PostgreSQL
-    print("1. Checking PostgreSQL Database...")
+    print(f"1. Checking PostgreSQL Database ({settings.db_name})...")
     try:
         import psycopg2
+
         conn = psycopg2.connect(
-            dbname=DB_NAME,
-            user=DB_USER,
-            password=DB_PASS,
-            host=DB_HOST,
-            port=DB_PORT,
+            dbname=settings.db_name,
+            user=settings.db_user,
+            password=settings.db_pass,
+            host=settings.db_host,
+            port=settings.db_port,
         )
         cur = conn.cursor()
         cur.execute("SELECT count(*) FROM reviews;")
@@ -46,49 +44,53 @@ def check_all() -> int:
         cur.execute("SELECT count(*) FROM products;")
         prod_count = cur.fetchone()[0]
         conn.close()
-        print(f"   🟢 PostgreSQL: ACTIVE & HEALTHY on {DB_HOST}:{DB_PORT}")
+        print(f"   OK: PostgreSQL ACTIVE on {settings.db_host}:{settings.db_port}/{settings.db_name}")
         print(f"      - Reviews Warehouse: {review_count:,} rows")
         print(f"      - Product Entities:  {prod_count:,} rows")
-    except Exception as e:
-        issues.append(f"PostgreSQL: {e}")
-        print(f"   🔴 PostgreSQL Error: {e}")
+    except Exception as exc:
+        issues.append(f"PostgreSQL: {exc}")
+        print(f"   ERROR: PostgreSQL: {exc}")
 
     # 2. Check Sentiment Model
     print("\n2. Checking NLP Sentiment Model...")
-    if SENTIMENT_PIPELINE_PATH.exists():
+    sent_path = settings.sentiment_pipeline_path
+    if sent_path.exists():
         import joblib
-        pipeline = joblib.load(SENTIMENT_PIPELINE_PATH)
+
+        pipeline = joblib.load(sent_path)
         pred = pipeline.predict(["The headphones are fantastic and battery lasts forever!"])[0]
         classes = list(getattr(pipeline, "classes_", []))
-        print(f"   🟢 Sentiment Model: READY ({SENTIMENT_PIPELINE_PATH.stat().st_size / (1024*1024):.1f} MB)")
+        print(f"   OK: Sentiment Model READY ({sent_path.stat().st_size / (1024 * 1024):.1f} MB)")
         print(f"      - Classes: {classes}")
-        print(f"      - Test Prediction Verification: '{pred}'")
+        print(f"      - Sample Prediction: '{pred}'")
     else:
-        issues.append(f"Sentiment model missing at {SENTIMENT_PIPELINE_PATH}")
-        print(f"   🔴 Sentiment Model NOT found at {SENTIMENT_PIPELINE_PATH}")
+        issues.append(f"Sentiment model missing at {sent_path}")
+        print(f"   ERROR: Sentiment Model NOT found at {sent_path}")
 
     # 3. Check Recommender Model
     print("\n3. Checking Product Recommender...")
-    if RECOMMENDER_MODEL_PATH.exists():
-        print(f"   🟢 Recommender Index: READY ({RECOMMENDER_MODEL_PATH.stat().st_size / (1024*1024):.1f} MB)")
+    rec_path = settings.recommender_model_path
+    if rec_path.exists():
+        print(f"   OK: Recommender Index READY ({rec_path.stat().st_size / (1024 * 1024):.1f} MB)")
     else:
-        issues.append(f"Recommender missing at {RECOMMENDER_MODEL_PATH}")
-        print(f"   🔴 Recommender NOT found at {RECOMMENDER_MODEL_PATH}")
+        issues.append(f"Recommender missing at {rec_path}")
+        print(f"   ERROR: Recommender NOT found at {rec_path}")
 
-    # 4. Check Web App
-    print("\n4. Checking Streamlit Web Dashboard...")
+    # 4. Check FastAPI Server
+    url = f"http://{settings.host}:{settings.port}/api/v1/health/ready"
+    print(f"\n4. Checking FastAPI Server ({url})...")
     try:
-        import urllib.request
-        resp = urllib.request.urlopen("http://localhost:8501/_stcore/health", timeout=3)
-        if resp.status == 200:
-            print("   🟢 Streamlit Web App: RUNNING on http://localhost:8501")
+        with urllib.request.urlopen(url, timeout=3) as resp:
+            if resp.status == 200:
+                body = json.loads(resp.read().decode("utf-8"))
+                print(f"   OK: FastAPI RUNNING (status={body.get('status')})")
     except Exception:
-        print("   🟡 Streamlit Web App is not running right now.")
-        print("      Run: ./run_app.sh  (or: streamlit run app/streamlit_app.py)")
+        print("   INFO: FastAPI server is not running right now.")
+        print("         Run: ./run_app.sh  (or: uvicorn app.main:app --host 127.0.0.1 --port 8000)")
 
     print("=" * 60)
     if issues:
-        print(f"⚠️  Completed with {len(issues)} issue(s):")
+        print(f"Completed with {len(issues)} issue(s):")
         for item in issues:
             print(f"   - {item}")
         print("=" * 60)

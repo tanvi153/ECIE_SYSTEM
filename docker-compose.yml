@@ -1,13 +1,17 @@
 services:
   web:
     build: .
-    container_name: ecie-web-app
+    container_name: ecie-fastapi-app
     ports:
-      - "8501:8501"
+      - "8000:8000"
     environment:
+      - APP_ENV=${APP_ENV:-development}
       - DB_HOST=${DB_HOST:-host.docker.internal}
       - DB_PORT=${DB_PORT:-5432}
-      - DB_NAME=${DB_NAME:-ecie_project_db}
+      - DB_NAME=${DB_NAME:-ecie_fastapi_db}
       - DB_USER=${DB_USER:-postgres}
       - DB_PASS=${DB_PASS:-}
+      - ANALYTICS_DATA_MODE=${ANALYTICS_DATA_MODE:-auto}
+      - SECRET_KEY=${SECRET_KEY:-}
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
     restart: unless-stopped

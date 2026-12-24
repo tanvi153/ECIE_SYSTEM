@@ -268,7 +268,7 @@ def update_results_doc(sanity_results: List[Dict[str, Any]], catalog_size: int, 
         f"\n{section_header}\n",
         f"- **Methodology**: Content-Based Filtering using TF-IDF (1-2 n-grams, 100,000 max features, sublinear term frequency) and NearestNeighbors with Cosine Distance on sparse vector space.",
         f"- **Pairwise Matrix Optimization**: Brute-force cosine distance directly evaluated over sparse matrices (avoiding $O(N^2)$ memory explosion for dense matrices).",
-        f"- **Deployed Catalog Subset**: **{catalog_size:,} products** exported to `data/products_sample.csv` ({csv_size_mb:.2f} MB), well within the 30 MB Streamlit Community Cloud limit.",
+        f"- **Deployed Catalog Subset**: **{catalog_size:,} products** exported to `data/products_sample.csv` ({csv_size_mb:.2f} MB) for fast in-memory API serving.",
         f"- **Catalog Columns**: `parent_asin`, `product_title`, `category`, `main_category`, `price`, `avg_rating`, `review_count`.\n",
         "### Sanity-Check Validations (5 Test Cases)\n",
     ]
