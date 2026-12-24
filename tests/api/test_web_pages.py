@@ -86,6 +86,14 @@ def test_unauthenticated_pages_redirect_to_login(web_client: TestClient):
         "/products",
         "/analytics",
         "/admin/overview",
+        "/admin/dashboard",
+        "/admin/stores",
+        "/admin/stores/compare",
+        "/admin/stores/1",
+        "/admin/analytics",
+        "/admin/catalog",
+        "/admin/trends",
+        "/admin/settings",
         "/reviews/analyze",
         "/reviews/bulk-audit",
         "/recommender",
@@ -133,13 +141,24 @@ def test_merchant_pages_render_and_hide_admin_link(web_client: TestClient):
         assert "Anker Direct" in resp.text
         assert "/admin/overview" not in resp.text
 
-    # Merchant blocked from admin HTML page with styled 403
-    forbidden = web_client.get("/admin/overview")
-    assert forbidden.status_code == 403
-    assert "Administrator Access Required" in forbidden.text
+    # Merchant blocked from admin HTML pages with styled 403
+    for admin_path in [
+        "/admin/overview",
+        "/admin/dashboard",
+        "/admin/stores",
+        "/admin/stores/compare",
+        "/admin/stores/1",
+        "/admin/analytics",
+        "/admin/catalog",
+        "/admin/trends",
+        "/admin/settings",
+    ]:
+        forbidden = web_client.get(admin_path)
+        assert forbidden.status_code == 403, f"Merchant must get 403 on {admin_path}"
+        assert "Administrator Access Required" in forbidden.text
 
 
-def test_admin_can_view_marketplace_overview_page(web_client: TestClient):
+def test_admin_portal_pages_render_without_merchant_ai_tools(web_client: TestClient):
     assert web_client.post(
         "/api/v1/auth/login",
         json={"identifier": "admin1", "password": "AdminPass#123"},
@@ -147,9 +166,43 @@ def test_admin_can_view_marketplace_overview_page(web_client: TestClient):
 
     root = web_client.get("/", follow_redirects=False)
     assert root.status_code == 302
-    assert root.headers["location"] == "/admin/overview"
+    assert root.headers["location"] == "/admin/dashboard"
 
-    page = web_client.get("/admin/overview")
-    assert page.status_code == 200
-    assert "Global Marketplace Overview" in page.text
-    assert "/admin/overview" in page.text
+    legacy = web_client.get("/admin/overview", follow_redirects=False)
+    assert legacy.status_code == 302
+    assert legacy.headers["location"] == "/admin/dashboard"
+
+    forbidden_links = ["/reviews/analyze", "/reviews/bulk-audit", "/recommender"]
+    for path, expected_text in [
+        ("/admin/dashboard", "Marketplace Intelligence Dashboard"),
+        ("/admin/stores", "Store Directory"),
+        ("/admin/stores/compare", "Compare Storefronts"),
+        ("/admin/stores/1", "Storefront Analytics"),
+        ("/admin/analytics", "Marketplace Analytics"),
+        ("/admin/catalog", "Catalog Intelligence"),
+        ("/admin/trends", "Trends &amp; Insights"),
+        ("/admin/settings", "Administrator Account Settings"),
+    ]:
+        page = web_client.get(path)
+        assert page.status_code == 200, f"{path} failed to render"
+        assert expected_text in page.text
+        assert "Platform Admin" in page.text
+        for bad_link in forbidden_links:
+            assert bad_link not in page.text, f"Admin page {path} must not expose {bad_link}"
+
+
+def test_customer_blocked_from_admin_html_pages(web_client: TestClient):
+    reg = web_client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Shopper Web",
+            "username": "shopper_web",
+            "email": "shopper_web@ecie.test",
+            "password": "StrongPassword#1",
+        },
+    )
+    assert reg.status_code == 201
+    for path in ["/admin/dashboard", "/admin/stores", "/admin/analytics", "/admin/catalog", "/admin/trends", "/admin/settings"]:
+        resp = web_client.get(path)
+        assert resp.status_code == 403
+        assert "Administrator Access Required" in resp.text

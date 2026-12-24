@@ -1,0 +1,46 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Compare Stores | E-CIE Admin{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Compare Storefronts</h2>
+    <p>Side-by-side comparison of 2 to 5 monitored brands across rating, sentiment, and price tiers.</p>
+  </div>
+  <a href="/admin/stores" class="btn btn-secondary">Back to Directory</a>
+</div>
+
+<div id="compare-error"></div>
+
+<section class="card">
+  <h3 class="card-title">Select Brands (2–5)</h3>
+  <p class="card-sub">Choose stores below and click Compare to update metrics and charts.</p>
+  <div id="compare-picker" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+    <div class="empty-state">Loading store list...</div>
+  </div>
+  <button id="run-compare-btn" type="button" class="btn btn-primary">Compare Selected Stores</button>
+</section>
+
+<section class="card mt-16">
+  <h3 class="card-title">Side-by-Side Metrics</h3>
+  <div id="compare-table-wrap" class="table-wrap"><div class="empty-state">Select 2 to 5 stores to compare.</div></div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Net Sentiment Score &amp; Avg Rating</h3>
+    <p class="card-sub">Direct comparison of customer satisfaction balance.</p>
+    <div id="chart-compare-nss" class="chart-box"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Price-Tier Rating Comparison</h3>
+    <p class="card-sub">Average rating by price tier across selected brands.</p>
+    <div id="chart-compare-tiers" class="chart-box"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/admin_store_compare.js"></script>
+{% endblock %}

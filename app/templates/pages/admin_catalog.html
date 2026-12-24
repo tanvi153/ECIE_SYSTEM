@@ -1,0 +1,51 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Catalog Intelligence | E-CIE Admin{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Catalog Intelligence</h2>
+    <p>Cross-brand product health classifying hero, standard, and at-risk listings across all storefronts.</p>
+  </div>
+</div>
+
+<div id="admin-catalog-error"></div>
+
+<section class="grid-4" id="admin-catalog-kpis"></section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Category Catalog Health</h3>
+    <p class="card-sub">Hero (&ge;3.8&#9733;), standard, and at-risk (&le;3.0&#9733;) product counts per category.</p>
+    <div id="chart-cat-health" class="chart-box" style="min-height:340px;"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Price-Tier Catalog Rating</h3>
+    <p class="card-sub">Weighted average rating and volume across marketplace price brackets.</p>
+    <div id="chart-catalog-tiers" class="chart-box" style="min-height:340px;"></div>
+  </div>
+</section>
+
+<section class="card mt-16">
+  <h3 class="card-title">Category Breakdown</h3>
+  <div id="table-cat-health" class="table-wrap"><div class="empty-state">Loading categories...</div></div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Top Hero Products</h3>
+    <p class="card-sub">Highest-volume listings with rating &ge; 3.8&#9733;.</p>
+    <div id="table-top-hero" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Top At-Risk Products</h3>
+    <p class="card-sub">Highest-volume listings with rating &le; 3.0&#9733; requiring attention.</p>
+    <div id="table-top-risk" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/admin_catalog.js"></script>
+{% endblock %}

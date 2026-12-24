@@ -1,0 +1,51 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Trends & Insights | E-CIE Admin{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Trends &amp; Insights</h2>
+    <p>Explore yearly rating trajectories and category sentiment shifts across the marketplace.</p>
+  </div>
+</div>
+
+<div id="admin-trends-error"></div>
+
+<section class="card">
+  <form id="trends-filter-form" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <div>
+      <label class="form-label" for="trends-category">Category</label>
+      <select id="trends-category" class="form-input" style="min-width:220px;">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="trends-year-from">Year From</label>
+      <input id="trends-year-from" type="number" class="form-input" min="1998" max="2030" placeholder="2012" style="width:120px;">
+    </div>
+    <div>
+      <label class="form-label" for="trends-year-to">Year To</label>
+      <input id="trends-year-to" type="number" class="form-input" min="1998" max="2030" placeholder="2023" style="width:120px;">
+    </div>
+    <button type="submit" class="btn btn-primary">Apply Filters</button>
+    <button id="trends-reset-btn" type="button" class="btn btn-secondary">Reset</button>
+  </form>
+</section>
+
+<section class="card mt-16">
+  <h3 class="card-title">Yearly Average Rating Trajectory</h3>
+  <p class="card-sub">Historical rating trends by product category.</p>
+  <div id="chart-trends-yearly" class="chart-box" style="min-height:360px;"></div>
+</section>
+
+<section class="card mt-16">
+  <h3 class="card-title">Category Sentiment Distribution</h3>
+  <p class="card-sub">Percentage split across positive, neutral, and negative reviews.</p>
+  <div id="chart-trends-cat" class="chart-box" style="min-height:340px;"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/admin_trends.js"></script>
+{% endblock %}

@@ -210,7 +210,7 @@ def test_rbac_and_store_tenant_isolation(api_env):
     client.post("/api/v1/auth/logout")
     admin_login = _login(client, "platform_admin", "AdminPass#123")
     assert admin_login.status_code == 200
-    assert admin_login.json()["redirect_to"] == "/admin/overview"
+    assert admin_login.json()["redirect_to"] == "/admin/dashboard"
     overview = client.get("/api/v1/admin/overview")
     assert overview.status_code == 200
     assert overview.json()["monitored_stores"] == 25

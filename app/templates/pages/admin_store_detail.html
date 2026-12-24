@@ -1,0 +1,51 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Store Analytics | E-CIE Admin{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 id="store-detail-title">Storefront Analytics</h2>
+    <p id="store-detail-subtitle">Individual store performance benchmarked against the marketplace average.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/admin/stores" class="btn btn-secondary">Back to Directory</a>
+    <a id="store-compare-link" href="/admin/stores/compare" class="btn btn-primary">Compare Store</a>
+  </div>
+</div>
+
+<div id="store-detail-root" data-store-id="{{ store_id }}"></div>
+<div id="store-detail-error"></div>
+
+<section class="grid-4" id="store-detail-kpis"></section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Store vs. Marketplace Benchmark</h3>
+    <p class="card-sub">Key satisfaction metrics compared with platform-wide averages.</p>
+    <div id="chart-store-bench" class="chart-box"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Price-Tier Rating Performance</h3>
+    <p class="card-sub">Average customer rating across price segments for this brand.</p>
+    <div id="chart-store-tiers" class="chart-box"></div>
+  </div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Hero Products (&ge; 3.8&#9733;)</h3>
+    <p class="card-sub">Top-performing products driving positive brand sentiment.</p>
+    <div id="store-hero-table" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">At-Risk Products (&le; 3.0&#9733;)</h3>
+    <p class="card-sub">Products with elevated negative customer feedback.</p>
+    <div id="store-risk-table" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/admin_store_detail.js"></script>
+{% endblock %}

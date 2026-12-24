@@ -107,7 +107,7 @@ class UserProfileResponse(BaseModel):
 
 class LoginResponse(BaseModel):
     user: UserProfileResponse
-    redirect_to: str = Field(description="Role-appropriate landing route (/dashboard or /admin/overview).")
+    redirect_to: str = Field(description="Role-appropriate landing route (/admin/dashboard, /dashboard, or /customer/home).")
     message: str = "Login successful."
 
 

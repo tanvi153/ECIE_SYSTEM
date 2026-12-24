@@ -1,0 +1,36 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Store Directory | E-CIE Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Store Directory</h2>
+    <p>Browse, search, inspect, and compare all 25 monitored flagship brands.</p>
+  </div>
+  <button id="compare-selected-btn" type="button" class="btn btn-primary" disabled>Compare Selected (0)</button>
+</div>
+
+<div id="stores-error"></div>
+
+<section class="card">
+  <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;">
+    <input id="store-search-input" type="search" class="form-input" placeholder="Search storefront name..." style="max-width:280px;">
+    <div style="display:flex;gap:10px;align-items:center;">
+      <label class="form-label" for="store-sort-select" style="margin:0;">Sort by</label>
+      <select id="store-sort-select" class="form-input" style="width:auto;min-width:170px;">
+        <option value="avg_rating_desc">Highest Rating</option>
+        <option value="avg_rating_asc">Lowest Rating</option>
+        <option value="total_reviews_desc">Most Reviews</option>
+        <option value="nss_desc">Highest NSS</option>
+        <option value="store_name_asc">Name (A–Z)</option>
+      </select>
+    </div>
+  </div>
+  <p class="card-sub" style="margin-top:0;">Select between 2 and 5 storefronts to compare side-by-side.</p>
+  <div id="stores-table-wrap" class="table-wrap"><div class="empty-state">Loading storefronts...</div></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/admin_stores.js"></script>
+{% endblock %}

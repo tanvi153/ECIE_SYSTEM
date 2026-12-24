@@ -2,7 +2,7 @@
 Jinja2 Server-Side Rendered Page Routes for the E-CIE Merchant SaaS Dashboard.
 
 Every protected page redirects unauthenticated browsers to `/login?next=<path>`
-and enforces RBAC (`admin` only for `/admin/overview`).
+and enforces role-based access control (`ADMIN` only for `/admin/*`).
 """
 
 from pathlib import Path
@@ -41,7 +41,7 @@ def _resolve_web_user(
     request: Request,
     db: Session,
     settings: Settings,
-) -> Optional[MerchantAccount]:
+) -> Optional[Account]:
     raw_token = request.cookies.get(settings.session_cookie_name)
     if not raw_token:
         return None
@@ -61,6 +61,7 @@ def _render_protected(
     db: Session,
     settings: Settings,
     admin_only: bool = False,
+    extra_context: Optional[dict] = None,
 ):
     user = _resolve_web_user(request, db, settings)
     if user is None:
@@ -74,19 +75,23 @@ def _render_protected(
             context={
                 "status_code": 403,
                 "error_title": "Administrator Access Required",
-                "error_message": "Your merchant account does not have permission to view the global marketplace overview.",
+                "error_message": "Your account does not have permission to access the Platform Administrator portal.",
             },
             status_code=403,
         )
 
+    context = {
+        "current_user": user,
+        "active_page": active_page,
+        "page_title": page_title,
+    }
+    if extra_context:
+        context.update(extra_context)
+
     return templates.TemplateResponse(
         request=request,
         name=template_name,
-        context={
-            "current_user": user,
-            "active_page": active_page,
-            "page_title": page_title,
-        },
+        context=context,
     )
 
 
@@ -112,8 +117,7 @@ def login_page(
 ):
     user = _resolve_web_user(request, db, settings)
     if user is not None:
-        target = "/admin/overview" if user.role == "admin" else "/dashboard"
-        return RedirectResponse(url=target, status_code=302)
+        return RedirectResponse(url=home_path_for_role(user.role), status_code=302)
     return templates.TemplateResponse(
         request=request,
         name="pages/login.html",
@@ -185,13 +189,130 @@ def analytics_page(request: Request, db: Session = Depends(get_db), settings: Se
     )
 
 
-@router.get("/admin/overview", response_class=HTMLResponse)
-def admin_overview_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+@router.get("/admin/overview")
+def admin_overview_redirect(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    user = _resolve_web_user(request, db, settings)
+    if user is None:
+        next_target = quote(request.url.path, safe="/")
+        return RedirectResponse(url=f"/login?next={next_target}", status_code=302)
+    if normalize_role(user.role) != UserRole.ADMIN.value:
+        return templates.TemplateResponse(
+            request=request,
+            name="pages/error.html",
+            context={
+                "status_code": 403,
+                "error_title": "Administrator Access Required",
+                "error_message": "Your account does not have permission to access the Platform Administrator portal.",
+            },
+            status_code=403,
+        )
+    return RedirectResponse(url="/admin/dashboard", status_code=302)
+
+
+@router.get("/admin/dashboard", response_class=HTMLResponse)
+def admin_dashboard_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
     return _render_protected(
         request,
-        template_name="pages/admin_overview.html",
-        active_page="admin_overview",
-        page_title="Global Marketplace Overview",
+        template_name="pages/admin_dashboard.html",
+        active_page="admin_dashboard",
+        page_title="Admin Dashboard",
+        db=db,
+        settings=settings,
+        admin_only=True,
+    )
+
+
+@router.get("/admin/stores", response_class=HTMLResponse)
+def admin_stores_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_protected(
+        request,
+        template_name="pages/admin_stores.html",
+        active_page="admin_stores",
+        page_title="Store Directory",
+        db=db,
+        settings=settings,
+        admin_only=True,
+    )
+
+
+@router.get("/admin/stores/compare", response_class=HTMLResponse)
+def admin_stores_compare_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_protected(
+        request,
+        template_name="pages/admin_store_compare.html",
+        active_page="admin_stores",
+        page_title="Compare Storefronts",
+        db=db,
+        settings=settings,
+        admin_only=True,
+    )
+
+
+@router.get("/admin/stores/{store_id}", response_class=HTMLResponse)
+def admin_store_detail_page(
+    store_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+):
+    return _render_protected(
+        request,
+        template_name="pages/admin_store_detail.html",
+        active_page="admin_stores",
+        page_title="Storefront Analytics",
+        db=db,
+        settings=settings,
+        admin_only=True,
+        extra_context={"store_id": store_id},
+    )
+
+
+@router.get("/admin/analytics", response_class=HTMLResponse)
+def admin_analytics_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_protected(
+        request,
+        template_name="pages/admin_analytics.html",
+        active_page="admin_analytics",
+        page_title="Marketplace Analytics",
+        db=db,
+        settings=settings,
+        admin_only=True,
+    )
+
+
+@router.get("/admin/catalog", response_class=HTMLResponse)
+def admin_catalog_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_protected(
+        request,
+        template_name="pages/admin_catalog.html",
+        active_page="admin_catalog",
+        page_title="Catalog Intelligence",
+        db=db,
+        settings=settings,
+        admin_only=True,
+    )
+
+
+@router.get("/admin/trends", response_class=HTMLResponse)
+def admin_trends_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_protected(
+        request,
+        template_name="pages/admin_trends.html",
+        active_page="admin_trends",
+        page_title="Trends & Insights",
+        db=db,
+        settings=settings,
+        admin_only=True,
+    )
+
+
+@router.get("/admin/settings", response_class=HTMLResponse)
+def admin_settings_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_protected(
+        request,
+        template_name="pages/admin_settings.html",
+        active_page="admin_settings",
+        page_title="Account Settings",
         db=db,
         settings=settings,
         admin_only=True,

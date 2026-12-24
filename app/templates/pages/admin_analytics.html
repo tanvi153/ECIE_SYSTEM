@@ -1,0 +1,46 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Marketplace Analytics | E-CIE Admin{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Marketplace Analytics</h2>
+    <p>Cross-brand customer satisfaction, review volume, category performance, and price-range analysis.</p>
+  </div>
+</div>
+
+<div id="admin-analytics-error"></div>
+
+<section class="grid-4" id="admin-analytics-kpis"></section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Review Volume by Brand</h3>
+    <p class="card-sub">Positive vs. negative review counts across all 25 flagship storefronts.</p>
+    <div id="chart-brand-volume" class="chart-box" style="min-height:420px;"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Category Sentiment Distribution (100%)</h3>
+    <p class="card-sub">Share of positive, neutral, and negative reviews by product category.</p>
+    <div id="chart-cat-sentiment" class="chart-box" style="min-height:420px;"></div>
+  </div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Price-Range Performance</h3>
+    <p class="card-sub">Average rating and review volume across catalog price tiers.</p>
+    <div id="chart-price-range" class="chart-box"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Average Rating by Brand</h3>
+    <p class="card-sub">Weighted rating ranking from highest to lowest monitored brand.</p>
+    <div id="chart-brand-rating" class="chart-box"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/admin_analytics.js"></script>
+{% endblock %}

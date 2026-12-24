@@ -21,7 +21,7 @@ VALID_ROLES = frozenset(role.value for role in UserRole)
 # Current landing pages (updated to /admin/dashboard, /merchant/dashboard, /customer/home
 # as each portal UI is introduced in Phases D–F).
 ROLE_HOME_MAP = {
-    UserRole.ADMIN.value: "/admin/overview",
+    UserRole.ADMIN.value: "/admin/dashboard",
     UserRole.MERCHANT.value: "/dashboard",
     UserRole.CUSTOMER.value: "/customer/home",
 }

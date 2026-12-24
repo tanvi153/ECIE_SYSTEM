@@ -1,0 +1,56 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Admin Dashboard | E-CIE Platform{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Marketplace Intelligence Dashboard</h2>
+    <p>Cross-brand satisfaction, catalog scale, and rating performance across all monitored storefronts.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/admin/stores" class="btn btn-secondary">Store Directory</a>
+    <a href="/admin/stores/compare" class="btn btn-primary">Compare Stores</a>
+  </div>
+</div>
+
+<div id="admin-dash-error"></div>
+
+<section class="grid-4" id="admin-dash-kpis"></section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Brand-Wise Sentiment Comparison</h3>
+    <p class="card-sub">Net Sentiment Score (NSS) across monitored flagship brands.</p>
+    <div id="chart-brand-nss" class="chart-box" style="min-height:360px;"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Category-Wise Average Rating</h3>
+    <p class="card-sub">Weighted customer rating across marketplace product categories.</p>
+    <div id="chart-cat-rating" class="chart-box" style="min-height:360px;"></div>
+  </div>
+</section>
+
+<section class="card mt-16">
+  <h3 class="card-title">Yearly Marketplace Rating Trends</h3>
+  <p class="card-sub">Average review rating trajectory over time across categories.</p>
+  <div id="chart-yearly-trends" class="chart-box" style="min-height:320px;"></div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Top-Performing Brands</h3>
+    <p class="card-sub">Highest weighted average ratings across monitored storefronts.</p>
+    <div id="table-top-brands" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Underperforming Brands</h3>
+    <p class="card-sub">Storefronts with the lowest ratings &amp; sentiment needing attention.</p>
+    <div id="table-low-brands" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/admin_dashboard.js"></script>
+{% endblock %}
