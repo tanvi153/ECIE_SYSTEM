@@ -6,8 +6,8 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.v1.deps import get_current_user, get_ml_registry
-from app.db.models import MerchantAccount
+from app.api.v1.deps import get_ml_registry, require_merchant
+from app.db.models import Account
 from app.schemas.common import ErrorResponse
 from app.schemas.recommendation import (
     CatalogResponse,
@@ -20,7 +20,7 @@ from app.services.ml_registry import MLRegistry
 router = APIRouter(
     prefix="/recommendations",
     tags=["Recommendations"],
-    responses={401: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}},
 )
 
 
@@ -33,7 +33,7 @@ def get_catalog(
     search: Optional[str] = Query(default=None, max_length=200),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
     registry: MLRegistry = Depends(get_ml_registry),
 ) -> CatalogResponse:
     _, catalog_df, _ = registry.require_recommender()
@@ -53,7 +53,7 @@ def get_catalog(
 )
 def query_recommendations(
     payload: RecommendationQueryRequest,
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
     registry: MLRegistry = Depends(get_ml_registry),
 ) -> RecommendationResponse:
     bundle, catalog_df, asin_to_idx = registry.require_recommender()

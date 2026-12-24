@@ -1,5 +1,7 @@
 """
 Bulk Review Auditor REST API Endpoints (`/api/v1/audit`).
+
+Strictly restricted to `role == 'MERCHANT'`.
 """
 
 from typing import Literal, Optional
@@ -7,9 +9,9 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from fastapi.responses import Response
 
-from app.api.v1.deps import get_app_settings, get_current_user, get_ml_registry
+from app.api.v1.deps import get_app_settings, get_ml_registry, require_merchant
 from app.core.config import Settings
-from app.db.models import MerchantAccount
+from app.db.models import Account
 from app.schemas.audit import AuditBatchRequest, AuditBatchResponse
 from app.schemas.common import ErrorResponse
 from app.services import audit_service
@@ -18,7 +20,7 @@ from app.services.ml_registry import MLRegistry
 router = APIRouter(
     prefix="/audit",
     tags=["Bulk Audit"],
-    responses={401: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}},
 )
 
 
@@ -29,7 +31,7 @@ router = APIRouter(
 )
 def audit_sample_batch(
     sentiment_filter: Literal["all", "positive", "neutral", "negative"] = Query(default="all"),
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
     registry: MLRegistry = Depends(get_ml_registry),
 ) -> AuditBatchResponse:
     pipeline = registry.require_sentiment_pipeline()
@@ -45,7 +47,7 @@ def audit_sample_batch(
 def audit_json_batch(
     payload: AuditBatchRequest,
     sentiment_filter: Literal["all", "positive", "neutral", "negative"] = Query(default="all"),
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
     registry: MLRegistry = Depends(get_ml_registry),
     settings: Settings = Depends(get_app_settings),
 ) -> AuditBatchResponse:
@@ -68,7 +70,7 @@ async def audit_file_upload(
     file: UploadFile = File(...),
     text_column: Optional[str] = Form(default=None),
     sentiment_filter: Literal["all", "positive", "neutral", "negative"] = Form(default="all"),
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
     registry: MLRegistry = Depends(get_ml_registry),
     settings: Settings = Depends(get_app_settings),
 ) -> AuditBatchResponse:
@@ -93,7 +95,7 @@ async def audit_file_upload(
 )
 def export_audit_csv(
     payload: AuditBatchRequest,
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
     registry: MLRegistry = Depends(get_ml_registry),
     settings: Settings = Depends(get_app_settings),
 ) -> Response:

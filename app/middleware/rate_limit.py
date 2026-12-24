@@ -68,8 +68,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.limiter = limiter or SlidingWindowLimiter()
 
     def _rule_for_request(self, method: str, path: str) -> Optional[Tuple[str, int]]:
-        if method == "POST" and path == "/api/v1/auth/login":
-            return "login", self.login_limit
+        if method == "POST" and path in {"/api/v1/auth/login", "/api/v1/auth/register"}:
+            return "auth", self.login_limit
         if method == "POST" and path in INFERENCE_PATHS:
             return "inference", self.api_limit
         return None

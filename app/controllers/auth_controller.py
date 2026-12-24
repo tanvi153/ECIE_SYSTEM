@@ -18,6 +18,7 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
     LoginResponse,
+    RegisterRequest,
     SessionInfo,
     UserProfileResponse,
 )
@@ -38,6 +39,45 @@ def serialize_user(account: MerchantAccount) -> UserProfileResponse:
         is_active=account.is_active,
         created_at=account.created_at,
         last_login_at=account.last_login_at,
+    )
+
+
+def register_controller(
+    payload: RegisterRequest,
+    request: Request,
+    response: Response,
+    db: Session,
+    settings: Settings,
+) -> LoginResponse:
+    account = auth_service.register_customer(
+        db,
+        full_name=payload.full_name,
+        username=payload.username,
+        email=payload.email,
+        password=payload.password,
+    )
+    client_ip = request.client.host if request.client else None
+    user_agent = request.headers.get("User-Agent")
+    raw_token, _ = auth_service.create_session(
+        db,
+        account=account,
+        ttl_hours=settings.session_ttl_hours,
+        user_agent=user_agent,
+        ip_address=client_ip,
+    )
+    response.set_cookie(
+        key=settings.session_cookie_name,
+        value=raw_token,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        max_age=settings.session_ttl_hours * 3600,
+        path="/",
+    )
+    return LoginResponse(
+        user=serialize_user(account),
+        redirect_to=home_path_for_role(account.role),
+        message="Customer account created successfully.",
     )
 
 

@@ -74,11 +74,21 @@ def get_current_user(auth: AuthContext = Depends(get_auth_context)) -> MerchantA
     return auth.account
 
 
-def require_admin(user: Account = Depends(get_current_user)) -> Account:
-    """Restricts access to platform administrators (`role == 'ADMIN'`)."""
-    if normalize_role(user.role) != UserRole.ADMIN.value:
-        raise ForbiddenError("Administrator privileges are required.")
-    return user
+def require_roles(*allowed_roles: UserRole):
+    """Dependency factory enforcing canonical RBAC role membership."""
+    allowed_values = {role.value for role in allowed_roles}
+
+    def _checker(user: Account = Depends(get_current_user)) -> Account:
+        if normalize_role(user.role) not in allowed_values:
+            raise ForbiddenError("You do not have permission to access this resource.")
+        return user
+
+    return _checker
+
+
+require_admin = require_roles(UserRole.ADMIN)
+require_merchant = require_roles(UserRole.MERCHANT)
+require_customer = require_roles(UserRole.CUSTOMER)
 
 
 def resolve_store_scope(

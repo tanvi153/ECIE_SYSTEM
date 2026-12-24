@@ -1,0 +1,80 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Create Account | E-CIE Platform{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <img src="/static/img/logo.svg" alt="E-CIE Logo" width="36" height="36">
+    <div>
+      <h1>E-CIE Platform</h1>
+      <span>Customer Account</span>
+    </div>
+  </div>
+
+  <p style="margin:0 0 20px; color:var(--text-muted); font-size:13px;">
+    Create a free shopper account to research product quality, real reviews, and better alternatives.
+  </p>
+
+  <div id="reg-error"></div>
+
+  <form id="reg-form" autocomplete="on">
+    <div class="form-group">
+      <label class="form-label" for="full_name">Full Name</label>
+      <input class="form-input" id="full_name" name="full_name" type="text" required minlength="2" maxlength="120" placeholder="Alex Sharma" autofocus>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-input" id="username" name="username" type="text" required minlength="3" maxlength="64" placeholder="alex_sharma">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="email">Email Address</label>
+      <input class="form-input" id="email" name="email" type="email" required maxlength="255" placeholder="alex@example.com">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="password">Password (min 8 characters)</label>
+      <input class="form-input" id="password" name="password" type="password" required minlength="8" maxlength="72" placeholder="••••••••">
+    </div>
+
+    <button id="reg-submit" type="submit" class="btn btn-primary btn-block" style="margin-top:10px;">
+      Create Account
+    </button>
+  </form>
+
+  <p style="margin:18px 0 0; text-align:center; font-size:12.5px; color:var(--text-muted);">
+    Already have an account? <a href="/login" style="font-weight:600; color:var(--text-primary);">Sign in</a>
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("reg-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("reg-submit");
+  const errBox = document.getElementById("reg-error");
+  ECIE.clear(errBox);
+  btn.disabled = true;
+  btn.textContent = "Creating account...";
+
+  try {
+    const data = await ECIE.apiFetch("/api/v1/auth/register", {
+      method: "POST",
+      body: {
+        full_name: document.getElementById("full_name").value.trim(),
+        username: document.getElementById("username").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+      },
+    });
+    window.location.href = data.redirect_to || "/customer/home";
+  } catch (err) {
+    ECIE.showErrorBanner(errBox, err.message);
+    btn.disabled = false;
+    btn.textContent = "Create Account";
+  }
+});
+</script>
+{% endblock %}

@@ -121,6 +121,22 @@ def login_page(
     )
 
 
+@router.get("/register", response_class=HTMLResponse)
+def register_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+):
+    user = _resolve_web_user(request, db, settings)
+    if user is not None:
+        return RedirectResponse(url=home_path_for_role(user.role), status_code=302)
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/register.html",
+        context={},
+    )
+
+
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
     return _render_protected(

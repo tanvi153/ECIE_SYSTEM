@@ -6,8 +6,8 @@ from typing import List
 
 from fastapi import APIRouter, Depends
 
-from app.api.v1.deps import get_current_user, get_ml_registry
-from app.db.models import MerchantAccount
+from app.api.v1.deps import get_ml_registry, require_merchant
+from app.db.models import Account
 from app.schemas.common import ErrorResponse
 from app.schemas.sentiment import (
     SentimentAnalyzeRequest,
@@ -20,7 +20,7 @@ from app.services.ml_registry import MLRegistry
 router = APIRouter(
     prefix="/sentiment",
     tags=["Sentiment & XAI"],
-    responses={401: {"model": ErrorResponse}},
+    responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}},
 )
 
 
@@ -30,7 +30,7 @@ router = APIRouter(
     summary="Get demonstration preset customer reviews",
 )
 def get_presets(
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
 ) -> List[SentimentPreset]:
     return [SentimentPreset(**item) for item in sentiment_service.get_presets()]
 
@@ -42,7 +42,7 @@ def get_presets(
 )
 def analyze_review(
     payload: SentimentAnalyzeRequest,
-    _user: MerchantAccount = Depends(get_current_user),
+    _user: Account = Depends(require_merchant),
     registry: MLRegistry = Depends(get_ml_registry),
 ) -> SentimentAnalyzeResponse:
     pipeline = registry.require_sentiment_pipeline()

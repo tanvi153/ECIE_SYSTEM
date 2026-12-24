@@ -34,6 +34,50 @@ def _ensure_utc(dt: datetime) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
+def register_customer(
+    db: Session,
+    *,
+    full_name: str,
+    username: str,
+    email: str,
+    password: str,
+) -> Account:
+    """
+    Creates a new CUSTOMER account (always forces role='CUSTOMER' and store_id=None).
+    """
+    norm_username = username.strip().lower()
+    norm_email = email.strip().lower()
+
+    existing = (
+        db.query(Account)
+        .filter(
+            or_(
+                Account.username == norm_username,
+                Account.email == norm_email,
+            )
+        )
+        .first()
+    )
+    if existing is not None:
+        if existing.username == norm_username:
+            raise ConflictError("An account with this username already exists.")
+        raise ConflictError("An account with this email address already exists.")
+
+    account = Account(
+        full_name=full_name.strip(),
+        username=norm_username,
+        email=norm_email,
+        password_hash=hash_password(password),
+        role=UserRole.CUSTOMER.value,
+        store_id=None,
+        is_active=True,
+    )
+    db.add(account)
+    db.commit()
+    db.refresh(account)
+    return account
+
+
 def authenticate_account(
     db: Session,
     *,

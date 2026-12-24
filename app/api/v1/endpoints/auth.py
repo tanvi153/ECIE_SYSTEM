@@ -15,12 +15,30 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
     LoginResponse,
+    RegisterRequest,
     SessionInfo,
     UserProfileResponse,
 )
 from app.schemas.common import ErrorResponse, MessageResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.post(
+    "/register",
+    response_model=LoginResponse,
+    status_code=201,
+    responses={409: {"model": ErrorResponse}, 422: {"model": ErrorResponse}},
+    summary="Self-service customer registration (role is always CUSTOMER)",
+)
+def register(
+    payload: RegisterRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+) -> LoginResponse:
+    return auth_controller.register_controller(payload, request, response, db, settings)
 
 
 @router.post(
