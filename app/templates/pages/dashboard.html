@@ -1,4 +1,4 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/merchant.html" %}
 {% block title %}Dashboard | E-CIE Merchant Platform{% endblock %}
 {% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
 
@@ -9,8 +9,8 @@
     <p id="dash-subtitle">Loading storefront intelligence metrics...</p>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <a href="/reviews/analyze" class="btn btn-secondary btn-sm">Analyze Review</a>
-    <a href="/reviews/bulk-audit" class="btn btn-primary btn-sm">Upload Bulk Reviews</a>
+    <a href="/merchant/reviews/analyze" class="btn btn-secondary btn-sm">Analyze Review</a>
+    <a href="/merchant/reviews/bulk-audit" class="btn btn-primary btn-sm">Upload Bulk Reviews</a>
   </div>
 </div>
 
@@ -43,7 +43,7 @@
         <h3 class="card-title" style="margin:0;">Recent Dissatisfied Feedback</h3>
         <p class="card-sub" style="margin:2px 0 0;">Latest negative sample reviews from your catalog.</p>
       </div>
-      <a href="/voice-of-customer" style="font-size:12.5px; font-weight:600;">View all &rarr;</a>
+      <a href="/merchant/voice-of-customer" style="font-size:12.5px; font-weight:600;">View all &rarr;</a>
     </div>
     <div id="dash-feedback-list"><div class="empty-state">Loading feedback...</div></div>
   </div>
@@ -52,11 +52,11 @@
     <h3 class="card-title">Quick Actions</h3>
     <p class="card-sub">Jump directly into your intelligence tools.</p>
     <div class="quick-list">
-      <a href="/reviews/analyze" class="quick-row"><span>Review Analyzer <span class="meta">XAI token polarity</span></span><span class="arrow">&rarr;</span></a>
-      <a href="/reviews/bulk-audit" class="quick-row"><span>Bulk Review Auditor <span class="meta">CSV, TSV &amp; XLSX</span></span><span class="arrow">&rarr;</span></a>
-      <a href="/products" class="quick-row"><span>Product Matrix <span class="meta">Hero vs At-Risk SKUs</span></span><span class="arrow">&rarr;</span></a>
-      <a href="/recommender" class="quick-row"><span>Product Recommender <span class="meta">60k catalog search</span></span><span class="arrow">&rarr;</span></a>
-      <a href="/analytics" class="quick-row"><span>Analytics &amp; Trends <span class="meta">2012–2023 history</span></span><span class="arrow">&rarr;</span></a>
+      <a href="/merchant/reviews/analyze" class="quick-row"><span>Review Analyzer <span class="meta">XAI token polarity</span></span><span class="arrow">&rarr;</span></a>
+      <a href="/merchant/reviews/bulk-audit" class="quick-row"><span>Bulk Review Auditor <span class="meta">CSV, TSV &amp; XLSX</span></span><span class="arrow">&rarr;</span></a>
+      <a href="/merchant/products" class="quick-row"><span>My Product Catalog <span class="meta">Hero vs At-Risk SKUs</span></span><span class="arrow">&rarr;</span></a>
+      <a href="/merchant/recommender" class="quick-row"><span>Product Recommender <span class="meta">60k catalog search</span></span><span class="arrow">&rarr;</span></a>
+      <a href="/merchant/analytics" class="quick-row"><span>Product Analytics <span class="meta">2012–2023 history</span></span><span class="arrow">&rarr;</span></a>
     </div>
   </div>
 </section>

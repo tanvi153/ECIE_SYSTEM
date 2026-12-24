@@ -1,5 +1,5 @@
 """
-Phase 7 Tests: Jinja2 Merchant SaaS Pages, Auth Redirects, RBAC & Static Assets.
+Web Portal Tests: Jinja2 Three-Role Portals, Legacy Redirects, Auth, RBAC & Static Assets.
 """
 
 import pytest
@@ -12,8 +12,44 @@ from app.api.v1.deps import get_db
 from app.core.config import Settings
 from app.core.security import hash_password
 from app.db.base import Base
-from app.db.models import MerchantAccount, Store
+from app.db.models import Account, Store
 from app.main import create_app
+
+ADMIN_PATHS = [
+    "/admin/overview",
+    "/admin/dashboard",
+    "/admin/stores",
+    "/admin/stores/compare",
+    "/admin/stores/1",
+    "/admin/analytics",
+    "/admin/catalog",
+    "/admin/trends",
+    "/admin/settings",
+]
+
+MERCHANT_PATHS = [
+    "/merchant/dashboard",
+    "/merchant/voice-of-customer",
+    "/merchant/products",
+    "/merchant/analytics",
+    "/merchant/reviews/analyze",
+    "/merchant/reviews/bulk-audit",
+    "/merchant/recommender",
+    "/merchant/profile",
+    "/merchant/settings",
+]
+
+LEGACY_MERCHANT_REDIRECTS = [
+    ("/dashboard", "/merchant/dashboard"),
+    ("/voice-of-customer", "/merchant/voice-of-customer"),
+    ("/products", "/merchant/products"),
+    ("/analytics", "/merchant/analytics"),
+    ("/reviews/analyze", "/merchant/reviews/analyze"),
+    ("/reviews/bulk-audit", "/merchant/reviews/bulk-audit"),
+    ("/recommender", "/merchant/recommender"),
+    ("/profile", "/merchant/profile"),
+    ("/settings", "/merchant/settings"),
+]
 
 
 @pytest.fixture()
@@ -36,7 +72,7 @@ def web_client():
     with factory() as seed:
         seed.add(Store(store_id=1, store_name="Anker Direct"))
         seed.add_all([
-            MerchantAccount(
+            Account(
                 username="merchant1",
                 email="m1@ecie.test",
                 full_name="Anker Manager",
@@ -44,7 +80,7 @@ def web_client():
                 role="MERCHANT",
                 store_id=1,
             ),
-            MerchantAccount(
+            Account(
                 username="admin1",
                 email="admin@ecie.test",
                 full_name="Platform Admin",
@@ -79,27 +115,7 @@ def web_client():
 
 
 def test_unauthenticated_pages_redirect_to_login(web_client: TestClient):
-    for path in [
-        "/",
-        "/dashboard",
-        "/voice-of-customer",
-        "/products",
-        "/analytics",
-        "/admin/overview",
-        "/admin/dashboard",
-        "/admin/stores",
-        "/admin/stores/compare",
-        "/admin/stores/1",
-        "/admin/analytics",
-        "/admin/catalog",
-        "/admin/trends",
-        "/admin/settings",
-        "/reviews/analyze",
-        "/reviews/bulk-audit",
-        "/recommender",
-        "/profile",
-        "/settings",
-    ]:
+    for path in ["/"] + ADMIN_PATHS + MERCHANT_PATHS + [src for src, _ in LEGACY_MERCHANT_REDIRECTS]:
         resp = web_client.get(path, follow_redirects=False)
         assert resp.status_code == 302, f"{path} should redirect unauthenticated users"
         assert resp.headers["location"].startswith("/login")
@@ -119,40 +135,30 @@ def test_login_page_and_open_redirect_protection(web_client: TestClient):
     assert logo.status_code == 200
 
 
-def test_merchant_pages_render_and_hide_admin_link(web_client: TestClient):
+def test_merchant_portal_pages_legacy_redirects_and_isolation(web_client: TestClient):
     assert web_client.post(
         "/api/v1/auth/login",
         json={"identifier": "merchant1", "password": "MerchantPass#123"},
     ).status_code == 200
 
-    for path in [
-        "/dashboard",
-        "/voice-of-customer",
-        "/products",
-        "/analytics",
-        "/reviews/analyze",
-        "/reviews/bulk-audit",
-        "/recommender",
-        "/profile",
-        "/settings",
-    ]:
+    root = web_client.get("/", follow_redirects=False)
+    assert root.status_code == 302
+    assert root.headers["location"] == "/merchant/dashboard"
+
+    for legacy_path, target_path in LEGACY_MERCHANT_REDIRECTS:
+        redir = web_client.get(legacy_path, follow_redirects=False)
+        assert redir.status_code == 302, f"{legacy_path} should redirect"
+        assert redir.headers["location"] == target_path
+
+    for path in MERCHANT_PATHS:
         resp = web_client.get(path)
         assert resp.status_code == 200, f"{path} failed to render"
         assert "Anker Direct" in resp.text
-        assert "/admin/overview" not in resp.text
+        assert "Merchant Portal" in resp.text
+        assert "/admin/" not in resp.text
+        assert "/customer/" not in resp.text
 
-    # Merchant blocked from admin HTML pages with styled 403
-    for admin_path in [
-        "/admin/overview",
-        "/admin/dashboard",
-        "/admin/stores",
-        "/admin/stores/compare",
-        "/admin/stores/1",
-        "/admin/analytics",
-        "/admin/catalog",
-        "/admin/trends",
-        "/admin/settings",
-    ]:
+    for admin_path in ADMIN_PATHS:
         forbidden = web_client.get(admin_path)
         assert forbidden.status_code == 403, f"Merchant must get 403 on {admin_path}"
         assert "Administrator Access Required" in forbidden.text
@@ -172,7 +178,7 @@ def test_admin_portal_pages_render_without_merchant_ai_tools(web_client: TestCli
     assert legacy.status_code == 302
     assert legacy.headers["location"] == "/admin/dashboard"
 
-    forbidden_links = ["/reviews/analyze", "/reviews/bulk-audit", "/recommender"]
+    forbidden_links = ["/reviews/analyze", "/reviews/bulk-audit", "/recommender", "/merchant/"]
     for path, expected_text in [
         ("/admin/dashboard", "Marketplace Intelligence Dashboard"),
         ("/admin/stores", "Store Directory"),
@@ -190,8 +196,18 @@ def test_admin_portal_pages_render_without_merchant_ai_tools(web_client: TestCli
         for bad_link in forbidden_links:
             assert bad_link not in page.text, f"Admin page {path} must not expose {bad_link}"
 
+    # Admin blocked from merchant HTML pages
+    for m_path in MERCHANT_PATHS:
+        resp = web_client.get(m_path)
+        assert resp.status_code == 403, f"Admin must get 403 on {m_path}"
+        assert "Merchant Access Required" in resp.text
 
-def test_customer_blocked_from_admin_html_pages(web_client: TestClient):
+    # Role-aware /settings & /profile redirect admin to /admin/settings
+    assert web_client.get("/settings", follow_redirects=False).headers["location"] == "/admin/settings"
+    assert web_client.get("/profile", follow_redirects=False).headers["location"] == "/admin/settings"
+
+
+def test_customer_blocked_from_admin_and_merchant_html_pages(web_client: TestClient):
     reg = web_client.post(
         "/api/v1/auth/register",
         json={
@@ -206,3 +222,8 @@ def test_customer_blocked_from_admin_html_pages(web_client: TestClient):
         resp = web_client.get(path)
         assert resp.status_code == 403
         assert "Administrator Access Required" in resp.text
+
+    for path in MERCHANT_PATHS:
+        resp = web_client.get(path)
+        assert resp.status_code == 403
+        assert "Merchant Access Required" in resp.text

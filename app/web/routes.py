@@ -1,8 +1,11 @@
 """
-Jinja2 Server-Side Rendered Page Routes for the E-CIE Merchant SaaS Dashboard.
+Jinja2 Server-Side Rendered Page Routes for the Unified E-CIE Three-Role Platform.
 
 Every protected page redirects unauthenticated browsers to `/login?next=<path>`
-and enforces role-based access control (`ADMIN` only for `/admin/*`).
+and enforces strict role-based access control independently on the backend:
+    - ADMIN:    `/admin/*` (no merchant AI tools)
+    - MERCHANT: `/merchant/*` (assigned storefront scope)
+    - CUSTOMER: `/customer/*` (introduced in Phase F)
 """
 
 from pathlib import Path
@@ -52,6 +55,19 @@ def _resolve_web_user(
         return None
 
 
+def _forbidden_page(request: Request, *, title: str, message: str):
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/error.html",
+        context={
+            "status_code": 403,
+            "error_title": title,
+            "error_message": message,
+        },
+        status_code=403,
+    )
+
+
 def _render_protected(
     request: Request,
     *,
@@ -60,7 +76,9 @@ def _render_protected(
     page_title: str,
     db: Session,
     settings: Settings,
-    admin_only: bool = False,
+    allowed_roles: tuple[str, ...],
+    forbidden_title: str,
+    forbidden_message: str,
     extra_context: Optional[dict] = None,
 ):
     user = _resolve_web_user(request, db, settings)
@@ -68,17 +86,8 @@ def _render_protected(
         next_target = quote(request.url.path, safe="/")
         return RedirectResponse(url=f"/login?next={next_target}", status_code=302)
 
-    if admin_only and normalize_role(user.role) != UserRole.ADMIN.value:
-        return templates.TemplateResponse(
-            request=request,
-            name="pages/error.html",
-            context={
-                "status_code": 403,
-                "error_title": "Administrator Access Required",
-                "error_message": "Your account does not have permission to access the Platform Administrator portal.",
-            },
-            status_code=403,
-        )
+    if normalize_role(user.role) not in allowed_roles:
+        return _forbidden_page(request, title=forbidden_title, message=forbidden_message)
 
     context = {
         "current_user": user,
@@ -95,6 +104,76 @@ def _render_protected(
     )
 
 
+def _render_admin(
+    request: Request,
+    *,
+    template_name: str,
+    active_page: str,
+    page_title: str,
+    db: Session,
+    settings: Settings,
+    extra_context: Optional[dict] = None,
+):
+    return _render_protected(
+        request,
+        template_name=template_name,
+        active_page=active_page,
+        page_title=page_title,
+        db=db,
+        settings=settings,
+        allowed_roles=(UserRole.ADMIN.value,),
+        forbidden_title="Administrator Access Required",
+        forbidden_message="Your account does not have permission to access the Platform Administrator portal.",
+        extra_context=extra_context,
+    )
+
+
+def _render_merchant(
+    request: Request,
+    *,
+    template_name: str,
+    active_page: str,
+    page_title: str,
+    db: Session,
+    settings: Settings,
+    extra_context: Optional[dict] = None,
+):
+    return _render_protected(
+        request,
+        template_name=template_name,
+        active_page=active_page,
+        page_title=page_title,
+        db=db,
+        settings=settings,
+        allowed_roles=(UserRole.MERCHANT.value,),
+        forbidden_title="Merchant Access Required",
+        forbidden_message="Your account does not have permission to access the Merchant Portal.",
+        extra_context=extra_context,
+    )
+
+
+def _redirect_for_role(
+    request: Request,
+    *,
+    db: Session,
+    settings: Settings,
+    role_targets: dict[str, str],
+    forbidden_title: str,
+    forbidden_message: str,
+):
+    user = _resolve_web_user(request, db, settings)
+    if user is None:
+        next_target = quote(request.url.path, safe="/")
+        return RedirectResponse(url=f"/login?next={next_target}", status_code=302)
+    target = role_targets.get(normalize_role(user.role))
+    if not target:
+        return _forbidden_page(request, title=forbidden_title, message=forbidden_message)
+    return RedirectResponse(url=target, status_code=302)
+
+
+# ---------------------------------------------------------------------------
+# Public Entry & Authentication Pages
+# ---------------------------------------------------------------------------
 @router.get("/")
 def root_redirect(
     request: Request,
@@ -104,8 +183,7 @@ def root_redirect(
     user = _resolve_web_user(request, db, settings)
     if user is None:
         return RedirectResponse(url="/login", status_code=302)
-    target = home_path_for_role(user.role)
-    return RedirectResponse(url=target, status_code=302)
+    return RedirectResponse(url=home_path_for_role(user.role), status_code=302)
 
 
 @router.get("/login", response_class=HTMLResponse)
@@ -141,110 +219,54 @@ def register_page(
     )
 
 
-@router.get("/dashboard", response_class=HTMLResponse)
-def dashboard_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
-        request,
-        template_name="pages/dashboard.html",
-        active_page="dashboard",
-        page_title="Dashboard",
-        db=db,
-        settings=settings,
-    )
-
-
-@router.get("/voice-of-customer", response_class=HTMLResponse)
-def voc_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
-        request,
-        template_name="pages/voice_of_customer.html",
-        active_page="voice_of_customer",
-        page_title="Voice of Customer",
-        db=db,
-        settings=settings,
-    )
-
-
-@router.get("/products", response_class=HTMLResponse)
-def products_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
-        request,
-        template_name="pages/products.html",
-        active_page="products",
-        page_title="Product Matrix",
-        db=db,
-        settings=settings,
-    )
-
-
-@router.get("/analytics", response_class=HTMLResponse)
-def analytics_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
-        request,
-        template_name="pages/analytics.html",
-        active_page="analytics",
-        page_title="Analytics & Trends",
-        db=db,
-        settings=settings,
-    )
-
-
+# ---------------------------------------------------------------------------
+# Platform Administrator Portal (`/admin/*`) — ADMIN only
+# ---------------------------------------------------------------------------
 @router.get("/admin/overview")
 def admin_overview_redirect(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    user = _resolve_web_user(request, db, settings)
-    if user is None:
-        next_target = quote(request.url.path, safe="/")
-        return RedirectResponse(url=f"/login?next={next_target}", status_code=302)
-    if normalize_role(user.role) != UserRole.ADMIN.value:
-        return templates.TemplateResponse(
-            request=request,
-            name="pages/error.html",
-            context={
-                "status_code": 403,
-                "error_title": "Administrator Access Required",
-                "error_message": "Your account does not have permission to access the Platform Administrator portal.",
-            },
-            status_code=403,
-        )
-    return RedirectResponse(url="/admin/dashboard", status_code=302)
+    return _redirect_for_role(
+        request,
+        db=db,
+        settings=settings,
+        role_targets={UserRole.ADMIN.value: "/admin/dashboard"},
+        forbidden_title="Administrator Access Required",
+        forbidden_message="Your account does not have permission to access the Platform Administrator portal.",
+    )
 
 
 @router.get("/admin/dashboard", response_class=HTMLResponse)
 def admin_dashboard_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_dashboard.html",
         active_page="admin_dashboard",
         page_title="Admin Dashboard",
         db=db,
         settings=settings,
-        admin_only=True,
     )
 
 
 @router.get("/admin/stores", response_class=HTMLResponse)
 def admin_stores_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_stores.html",
         active_page="admin_stores",
         page_title="Store Directory",
         db=db,
         settings=settings,
-        admin_only=True,
     )
 
 
 @router.get("/admin/stores/compare", response_class=HTMLResponse)
 def admin_stores_compare_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_store_compare.html",
         active_page="admin_stores",
         page_title="Compare Storefronts",
         db=db,
         settings=settings,
-        admin_only=True,
     )
 
 
@@ -255,73 +277,119 @@ def admin_store_detail_page(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_store_detail.html",
         active_page="admin_stores",
         page_title="Storefront Analytics",
         db=db,
         settings=settings,
-        admin_only=True,
         extra_context={"store_id": store_id},
     )
 
 
 @router.get("/admin/analytics", response_class=HTMLResponse)
 def admin_analytics_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_analytics.html",
         active_page="admin_analytics",
         page_title="Marketplace Analytics",
         db=db,
         settings=settings,
-        admin_only=True,
     )
 
 
 @router.get("/admin/catalog", response_class=HTMLResponse)
 def admin_catalog_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_catalog.html",
         active_page="admin_catalog",
         page_title="Catalog Intelligence",
         db=db,
         settings=settings,
-        admin_only=True,
     )
 
 
 @router.get("/admin/trends", response_class=HTMLResponse)
 def admin_trends_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_trends.html",
         active_page="admin_trends",
         page_title="Trends & Insights",
         db=db,
         settings=settings,
-        admin_only=True,
     )
 
 
 @router.get("/admin/settings", response_class=HTMLResponse)
 def admin_settings_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+    return _render_admin(
         request,
         template_name="pages/admin_settings.html",
         active_page="admin_settings",
         page_title="Account Settings",
         db=db,
         settings=settings,
-        admin_only=True,
     )
 
 
-@router.get("/reviews/analyze", response_class=HTMLResponse)
-def review_analyzer_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+# ---------------------------------------------------------------------------
+# Merchant Portal (`/merchant/*`) — MERCHANT only
+# ---------------------------------------------------------------------------
+@router.get("/merchant/dashboard", response_class=HTMLResponse)
+def merchant_dashboard_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
+        request,
+        template_name="pages/dashboard.html",
+        active_page="dashboard",
+        page_title="Merchant Dashboard",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/merchant/voice-of-customer", response_class=HTMLResponse)
+def merchant_voc_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
+        request,
+        template_name="pages/voice_of_customer.html",
+        active_page="voice_of_customer",
+        page_title="Voice of Customer",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/merchant/products", response_class=HTMLResponse)
+def merchant_products_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
+        request,
+        template_name="pages/products.html",
+        active_page="products",
+        page_title="My Product Catalog",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/merchant/analytics", response_class=HTMLResponse)
+def merchant_analytics_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
+        request,
+        template_name="pages/analytics.html",
+        active_page="analytics",
+        page_title="Product Analytics",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/merchant/reviews/analyze", response_class=HTMLResponse)
+def merchant_review_analyzer_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
         request,
         template_name="pages/review_analyzer.html",
         active_page="review_analyzer",
@@ -331,9 +399,9 @@ def review_analyzer_page(request: Request, db: Session = Depends(get_db), settin
     )
 
 
-@router.get("/reviews/bulk-audit", response_class=HTMLResponse)
-def bulk_audit_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+@router.get("/merchant/reviews/bulk-audit", response_class=HTMLResponse)
+def merchant_bulk_audit_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
         request,
         template_name="pages/bulk_audit.html",
         active_page="bulk_audit",
@@ -343,21 +411,21 @@ def bulk_audit_page(request: Request, db: Session = Depends(get_db), settings: S
     )
 
 
-@router.get("/recommender", response_class=HTMLResponse)
-def recommender_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+@router.get("/merchant/recommender", response_class=HTMLResponse)
+def merchant_recommender_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
         request,
         template_name="pages/recommender.html",
         active_page="recommender",
-        page_title="Smart Product Recommender",
+        page_title="Product Recommender",
         db=db,
         settings=settings,
     )
 
 
-@router.get("/profile", response_class=HTMLResponse)
-def profile_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+@router.get("/merchant/profile", response_class=HTMLResponse)
+def merchant_profile_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
         request,
         template_name="pages/profile.html",
         active_page="profile",
@@ -367,13 +435,71 @@ def profile_page(request: Request, db: Session = Depends(get_db), settings: Sett
     )
 
 
-@router.get("/settings", response_class=HTMLResponse)
-def settings_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
-    return _render_protected(
+@router.get("/merchant/settings", response_class=HTMLResponse)
+def merchant_settings_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_merchant(
         request,
         template_name="pages/settings.html",
         active_page="settings",
-        page_title="Account Settings",
+        page_title="Settings",
         db=db,
         settings=settings,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Legacy URL Redirects (Preserves Bookmarks with Strict RBAC)
+# ---------------------------------------------------------------------------
+def _legacy_merchant_redirect(path_target: str):
+    def _handler(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+        return _redirect_for_role(
+            request,
+            db=db,
+            settings=settings,
+            role_targets={UserRole.MERCHANT.value: path_target},
+            forbidden_title="Merchant Access Required",
+            forbidden_message="Your account does not have permission to access the Merchant Portal.",
+        )
+
+    return _handler
+
+
+router.add_api_route("/dashboard", _legacy_merchant_redirect("/merchant/dashboard"), methods=["GET"])
+router.add_api_route("/voice-of-customer", _legacy_merchant_redirect("/merchant/voice-of-customer"), methods=["GET"])
+router.add_api_route("/products", _legacy_merchant_redirect("/merchant/products"), methods=["GET"])
+router.add_api_route("/analytics", _legacy_merchant_redirect("/merchant/analytics"), methods=["GET"])
+router.add_api_route("/reviews/analyze", _legacy_merchant_redirect("/merchant/reviews/analyze"), methods=["GET"])
+router.add_api_route("/reviews/bulk-audit", _legacy_merchant_redirect("/merchant/reviews/bulk-audit"), methods=["GET"])
+router.add_api_route("/recommender", _legacy_merchant_redirect("/merchant/recommender"), methods=["GET"])
+
+
+@router.get("/profile")
+def legacy_profile_redirect(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _redirect_for_role(
+        request,
+        db=db,
+        settings=settings,
+        role_targets={
+            UserRole.ADMIN.value: "/admin/settings",
+            UserRole.MERCHANT.value: "/merchant/profile",
+            UserRole.CUSTOMER.value: "/customer/profile",
+        },
+        forbidden_title="Access Denied",
+        forbidden_message="Your role cannot access this profile page.",
+    )
+
+
+@router.get("/settings")
+def legacy_settings_redirect(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _redirect_for_role(
+        request,
+        db=db,
+        settings=settings,
+        role_targets={
+            UserRole.ADMIN.value: "/admin/settings",
+            UserRole.MERCHANT.value: "/merchant/settings",
+            UserRole.CUSTOMER.value: "/customer/settings",
+        },
+        forbidden_title="Access Denied",
+        forbidden_message="Your role cannot access this settings page.",
     )

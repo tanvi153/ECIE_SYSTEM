@@ -108,7 +108,7 @@ def test_login_sets_httponly_cookie_and_returns_profile(api_env):
     resp = _login(client, "anker@ecie.test", "ValidPass#123")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["redirect_to"] == "/dashboard"
+    assert body["redirect_to"] == "/merchant/dashboard"
     assert body["user"]["username"] == "anker_merchant"
     assert body["user"]["store_id"] == 1
     assert body["user"]["store_name"] == "Anker Direct"

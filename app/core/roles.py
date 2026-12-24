@@ -22,7 +22,7 @@ VALID_ROLES = frozenset(role.value for role in UserRole)
 # as each portal UI is introduced in Phases D–F).
 ROLE_HOME_MAP = {
     UserRole.ADMIN.value: "/admin/dashboard",
-    UserRole.MERCHANT.value: "/dashboard",
+    UserRole.MERCHANT.value: "/merchant/dashboard",
     UserRole.CUSTOMER.value: "/customer/home",
 }
 

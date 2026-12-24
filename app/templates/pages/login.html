@@ -59,7 +59,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     });
     const nextUrl = e.target.dataset.next || "";
     const safeNext = nextUrl.startsWith("/") && !nextUrl.startsWith("//") ? nextUrl : "";
-    window.location.href = safeNext || data.redirect_to || "/dashboard";
+    window.location.href = safeNext || data.redirect_to || "/";
   } catch (err) {
     ECIE.showErrorBanner(errBox, err.message);
     btn.disabled = false;
