@@ -100,7 +100,12 @@ class Settings(BaseSettings):
     def database_url(self) -> str:
         """Builds the SQLAlchemy PostgreSQL connection URI safely."""
         if self.database_url_override:
-            return self.database_url_override
+            override = self.database_url_override.strip()
+            if override.startswith("postgres://"):
+                return override.replace("postgres://", "postgresql+psycopg2://", 1)
+            if override.startswith("postgresql://"):
+                return override.replace("postgresql://", "postgresql+psycopg2://", 1)
+            return override
         encoded_user = quote_plus(self.db_user)
         if self.db_pass:
             encoded_pass = quote_plus(self.db_pass)

@@ -65,3 +65,5 @@ experiments/mlflow.db
 # ==============================================================================
 data/demo_bulk_reviews_20.xlsx
 docs/ECIE_Project_Presentation.pdf
+.neon
+node_modules/
