@@ -16,13 +16,13 @@
   --espresso-hover: #3d3734;
 
   --bg-canvas: #f7eae0;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f2e4d9;
-  --bg-hover: #ede0d5;
-  --bg-sidebar: #fcf6f1;
-  --border-subtle: #dfcebf;
-  --border-hairline: #e8d9ce;
-  --border-strong: #cebaa9;
+  --bg-surface: #fcf7f2;
+  --bg-subtle: #efe0d4;
+  --bg-hover: #ebdacd;
+  --bg-sidebar: #f3e4d8;
+  --border-subtle: #decbba;
+  --border-hairline: #e6d6c8;
+  --border-strong: #cbb6a4;
 
   --text-primary: #4c4541;
   --text-secondary: #685f59;
@@ -222,7 +222,7 @@ body.sidebar-collapsed .main-area { margin-left: var(--sidebar-collapsed); }
   position: sticky;
   top: 0;
   height: var(--topbar-height);
-  background: rgba(252, 246, 241, 0.88);
+  background: rgba(247, 234, 224, 0.86);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-hairline);
   padding: 0 28px;
@@ -419,7 +419,7 @@ body.sidebar-collapsed .main-area { margin-left: var(--sidebar-collapsed); }
 
 /* XAI Token Highlighting */
 .xai-box {
-  background: #fcf6f1;
+  background: #f5e8dd;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   padding: 16px 18px;
@@ -592,7 +592,7 @@ body.sidebar-collapsed .main-area { margin-left: var(--sidebar-collapsed); }
   border-radius: var(--radius);
   padding: 32px 20px;
   text-align: center;
-  background: #fcf6f1;
+  background: #f5e8dd;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .upload-zone.dragover { border-color: var(--brand); background: var(--bg-subtle); }
