@@ -67,6 +67,7 @@ def fetch_and_export_products(
             JOIN reviews r ON p.parent_asin = r.parent_asin
             WHERE p.product_title NOT LIKE 'Product %'
               AND p.product_title NOT LIKE 'Test %'
+              AND p.product_title NOT LIKE '% Item %'
               AND LENGTH(TRIM(p.product_title)) > 2
             GROUP BY p.parent_asin, p.product_title, p.category, p.main_category, p.price
             ORDER BY review_count DESC, p.parent_asin
@@ -305,6 +306,11 @@ def main():
     parser.add_argument("--sample-size", type=int, default=60000, help="Number of products to sample")
     parser.add_argument("--max-features", type=int, default=100000, help="Max features for TF-IDF")
     parser.add_argument("--n-neighbors", type=int, default=20, help="Neighbors index capacity")
+    parser.add_argument(
+        "--from-csv",
+        action="store_true",
+        help="Load title-rich catalog directly from data/products_sample.csv instead of querying DB.",
+    )
     args = parser.parse_args()
 
     mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
@@ -320,8 +326,21 @@ def main():
             "n_neighbors": args.n_neighbors,
         })
 
-        # 1. Fetch & Export
-        df = fetch_and_export_products(sample_size=args.sample_size)
+        # 1. Fetch & Export (or load title-rich CSV directly)
+        if args.from_csv:
+            if not PRODUCTS_SAMPLE_CSV_PATH.exists():
+                raise FileNotFoundError(f"Catalog CSV not found at {PRODUCTS_SAMPLE_CSV_PATH}")
+            print(f"\n[1/4] Loading title-rich catalog directly from {PRODUCTS_SAMPLE_CSV_PATH}...")
+            df = pd.read_csv(PRODUCTS_SAMPLE_CSV_PATH)
+            df["product_title"] = df["product_title"].fillna("Unknown Product").astype(str).str.strip()
+            df["category"] = df["category"].fillna("General").astype(str).str.strip()
+            df["main_category"] = df["main_category"].fillna("General").astype(str).str.strip()
+            df["price"] = pd.to_numeric(df["price"], errors="coerce").fillna(19.99).round(2)
+            df["avg_rating"] = pd.to_numeric(df["avg_rating"], errors="coerce").fillna(4.0).round(2)
+            df["review_count"] = pd.to_numeric(df["review_count"], errors="coerce").fillna(1).astype(int)
+            print(f"  Loaded {len(df):,} products from CSV.")
+        else:
+            df = fetch_and_export_products(sample_size=args.sample_size)
         csv_size_mb = PRODUCTS_SAMPLE_CSV_PATH.stat().st_size / (1024 * 1024)
 
         # 2. Fit TF-IDF & NearestNeighbors

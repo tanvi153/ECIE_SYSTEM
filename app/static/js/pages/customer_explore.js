@@ -34,6 +34,9 @@ document.addEventListener("DOMContentLoaded", () => {
           el("span", { className: qualityBadgeClass(p.quality_label), text: p.quality_label }),
         ]),
         el("h4", { className: "product-card-title", text: p.product_title }),
+        p.title_is_placeholder
+          ? el("div", { style: "font-size:11px;color:#847a72;margin:-2px 0 6px;", text: `Source catalog title unavailable · ASIN ${p.parent_asin}` })
+          : null,
         el("div", { className: "product-card-meta" }, [
           el("strong", { text: `${p.avg_rating.toFixed(2)} ★ (${formatNumber(p.total_reviews)})` }),
           el("span", { text: `$${p.price.toFixed(2)}` }),

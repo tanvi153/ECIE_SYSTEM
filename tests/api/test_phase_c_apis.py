@@ -253,6 +253,8 @@ def test_customer_live_postgres_review_analysis():
             assert len(result["negative_reviews_sample"]) == 5
             assert len(result["appreciated_themes"]) > 0
             assert len(result["complaint_themes"]) > 0
+            assert result["product"]["title_is_placeholder"] is True
+            assert len(result["inferred_topics"]) > 0
     finally:
         pg_engine.dispose()
 

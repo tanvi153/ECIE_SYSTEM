@@ -139,7 +139,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ## ML Model Transparency
 
 Detailed experiment history and confusion matrices: [`docs/results.md`](docs/results.md).
-- **Active serialized model (`models/sentiment_pipeline.joblib`):** **2-class** (`negative`, `positive`) TF-IDF + `SGDClassifier(loss="modified_huber")` trained on 500k balanced reviews (**98.31%** holdout accuracy; the raw CSV contains no 3-star reviews).
+- **Active serialized model (`models/sentiment_pipeline.joblib`):** **2-class** (`negative`, `positive`) TF-IDF + `SGDClassifier(loss="modified_huber")` retrained on 500k balanced reviews in `scikit-learn 1.10.0` (**97.02%** holdout test accuracy, `0.9702` Macro F1, `1.46%` train-test gap, logged to MLflow; the raw CSV contains no 3-star reviews).
 - **Historical 3-class benchmark (`experiments/mlflow.db`):** `TFIDF_SGD_3Class_Stratified` achieved **74.84%** test accuracy (Macro F1: `0.7456`) on balanced 1–5★ data.
 - **Recommender (`models/recommender.joblib`):** Content-based TF-IDF (1–2 n-grams, 100k features) + sparse cosine `NearestNeighbors` over **60,000 products**, enhanced with Smart Business Ranking.
 

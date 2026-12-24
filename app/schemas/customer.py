@@ -29,6 +29,7 @@ class CustomerProductCard(BaseModel):
     avg_rating: float = Field(ge=0.0, le=5.0)
     positive_pct: float = Field(ge=0.0, le=100.0)
     quality_label: str
+    title_is_placeholder: bool = False
 
 
 class CustomerHomeResponse(BaseModel):
@@ -69,6 +70,7 @@ class ProductAnalysisResponse(BaseModel):
     quality_summary: str
     appreciated_themes: List[ReviewTheme]
     complaint_themes: List[ReviewTheme]
+    inferred_topics: List[str] = Field(default_factory=list)
     positive_reviews_sample: List[RealCustomerReview]
     negative_reviews_sample: List[RealCustomerReview]
     reviews_source: str = "database"

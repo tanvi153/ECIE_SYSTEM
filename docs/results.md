@@ -188,7 +188,7 @@ All runs remain preserved in [`experiments/mlflow.db`](../experiments/mlflow.db)
 
 - **Methodology**: Content-Based Filtering using TF-IDF (1-2 n-grams, 100,000 max features, sublinear term frequency) and NearestNeighbors with Cosine Distance on sparse vector space.
 - **Pairwise Matrix Optimization**: Brute-force cosine distance directly evaluated over sparse matrices (avoiding $O(N^2)$ memory explosion for dense matrices).
-- **Deployed Catalog Subset**: **60,000 products** exported to `data/products_sample.csv` (6.56 MB), well within the 30 MB Streamlit Community Cloud limit.
+- **Deployed Catalog Subset**: **60,000 products** exported to `data/products_sample.csv` (6.56 MB) for fast in-memory API serving.
 - **Catalog Columns**: `parent_asin`, `product_title`, `category`, `main_category`, `price`, `avg_rating`, `review_count`.
 
 ### Sanity-Check Validations (5 Test Cases)

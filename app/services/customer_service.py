@@ -21,6 +21,17 @@ from app.schemas.common import PaginationMeta
 from app.utils.text_preprocessing import clean_text_for_inference
 
 _WORD_RE = re.compile(r"\b[a-z]{3,}\b")
+_PLACEHOLDER_TITLE_RE = re.compile(r"\bItem\s+[A-Z0-9]{5,}\b")
+_TOPIC_STOP_EXTRA = frozenset({
+    "great", "good", "best", "love", "loved", "nice", "awesome", "perfect", "excellent",
+    "amazing", "works", "work", "working", "worked", "bad", "poor", "worst", "terrible",
+    "broken", "broke", "cheap", "money", "worth", "price", "stars", "star", "recommend",
+    "disappointed", "waste", "returned", "return", "refund", "months", "month", "years",
+    "year", "days", "day", "weeks", "week", "first", "little", "pretty", "fine", "happy",
+    "better", "think", "thought", "quality", "looks", "look", "feel", "feels", "super",
+    "these", "those", "over", "under", "pair", "while", "since", "through", "thing",
+    "things", "never", "always", "every", "same", "does", "done", "again", "back",
+})
 _STOPWORDS = frozenset({
     "the", "and", "for", "that", "this", "with", "have", "has", "had", "was", "were",
     "are", "but", "not", "you", "your", "they", "them", "their", "from", "will", "would",
@@ -43,12 +54,17 @@ def _quality_label(avg_rating: float, positive_pct: float) -> str:
     return "Caution — Low Rated"
 
 
+def _is_placeholder_title(title: str) -> bool:
+    return bool(_PLACEHOLDER_TITLE_RE.search(str(title or "")))
+
+
 def _row_to_card(row: pd.Series) -> Dict[str, Any]:
     avg_r = round(float(row["avg_rating"]), 2)
     pos_pct = round(float(row["positive_pct"]), 1)
+    title = str(row["product_title"])
     return {
         "parent_asin": str(row["parent_asin"]),
-        "product_title": str(row["product_title"]),
+        "product_title": title,
         "category": str(row["category"]),
         "price": round(float(row["price"]), 2),
         "price_tier": str(row.get("price_tier", "")),
@@ -56,7 +72,20 @@ def _row_to_card(row: pd.Series) -> Dict[str, Any]:
         "avg_rating": avg_r,
         "positive_pct": pos_pct,
         "quality_label": _quality_label(avg_r, pos_pct),
+        "title_is_placeholder": _is_placeholder_title(title),
     }
+
+
+def _extract_inferred_topics(texts: List[str], *, limit: int = 6) -> List[str]:
+    counter: Counter[str] = Counter()
+    for raw in texts:
+        cleaned = clean_text_for_inference(raw)
+        tokens = {
+            tok for tok in _WORD_RE.findall(cleaned)
+            if tok not in _STOPWORDS and tok not in _TOPIC_STOP_EXTRA and len(tok) >= 4
+        }
+        counter.update(tokens)
+    return [word for word, count in counter.most_common(limit) if count >= 3]
 
 
 def _extract_themes(texts: List[str], *, limit: int = 8) -> List[Dict[str, Any]]:
@@ -240,9 +269,10 @@ def analyze_product(
                     else "3. Upper Mid ($75-$150)" if price < 150
                     else "4. Premium ($150+)"
                 )
+                title_val = str(agg["product_title"] or agg["parent_asin"])
                 product_card = {
                     "parent_asin": str(agg["parent_asin"]),
-                    "product_title": str(agg["product_title"] or agg["parent_asin"]),
+                    "product_title": title_val,
                     "category": str(agg["category"] or "General"),
                     "price": price,
                     "price_tier": tier,
@@ -250,6 +280,7 @@ def analyze_product(
                     "avg_rating": avg_r,
                     "positive_pct": pos_pct,
                     "quality_label": _quality_label(avg_r, pos_pct),
+                    "title_is_placeholder": _is_placeholder_title(title_val),
                 }
 
                 # Fetch up to 80 recent/helpful reviews per polarity for theme mining & display
@@ -321,6 +352,7 @@ def analyze_product(
         "quality_summary": product_card["quality_label"],
         "appreciated_themes": _extract_themes(pos_texts, limit=8),
         "complaint_themes": _extract_themes(neg_texts, limit=8),
+        "inferred_topics": _extract_inferred_topics(pos_texts + neg_texts, limit=6),
         "positive_reviews_sample": pos_samples,
         "negative_reviews_sample": neg_samples,
         "reviews_source": reviews_source,

@@ -43,7 +43,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
       document.getElementById("pa-title").textContent = p.product_title;
       document.getElementById("pa-subtitle").textContent =
-        `${p.category} · ASIN ${p.parent_asin} · Catalog price $${p.price.toFixed(2)}`;
+        `${p.category} · ASIN ${p.parent_asin} · Catalog price $${p.price.toFixed(2)}` +
+        (p.title_is_placeholder ? " · Original catalog title unavailable in source dataset" : "");
+      const topicsWrap = document.getElementById("pa-topics-wrap");
+      clear(topicsWrap);
+      if (data.inferred_topics && data.inferred_topics.length) {
+        topicsWrap.classList.remove("hidden");
+        topicsWrap.appendChild(el("span", { style: "font-size:11.5px;color:#847a72;font-weight:500;", text: "Topics from reviews:" }));
+        data.inferred_topics.forEach((topic) => {
+          topicsWrap.appendChild(el("span", { className: "reason-pill", text: topic }));
+        });
+      }
       document.getElementById("pa-alts-link").href =
         `/customer/recommendations?asin=${encodeURIComponent(p.parent_asin)}`;
 
