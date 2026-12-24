@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    container_name: ecie-web-app
+    ports:
+      - "8501:8501"
+    environment:
+      - DB_HOST=${DB_HOST:-host.docker.internal}
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-ecie_project_db}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASS=${DB_PASS:-}
+    restart: unless-stopped

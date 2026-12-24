@@ -1,0 +1,67 @@
+# ==============================================================================
+# Virtual Environments
+# ==============================================================================
+venv/
+.venv/
+host_env/
+env/
+ENV/
+
+# ==============================================================================
+# Python Bytecode & Cache
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==============================================================================
+# Jupyter Notebook Checkpoints
+# ==============================================================================
+.ipynb_checkpoints/
+
+# ==============================================================================
+# Environment & Secrets
+# ==============================================================================
+.env
+.env.local
+*.pem
+*.key
+
+# ==============================================================================
+# Dataset Files (Keep directory structure tracked with .gitkeep)
+# ==============================================================================
+*.csv
+*.tsv
+*.parquet
+data/raw/*.csv
+data/processed/*.csv
+data/processed/*.parquet
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/products_sample.csv
+!data/powerbi/*.csv
+!data/powerbi/*.tsv
+!data/seller_catalog_performance.csv
+!data/seller_sample_feedback.json
+
+# ==============================================================================
+# Runtime Logs & Temp Files
+# ==============================================================================
+*.log
+mlruns/
+experiments/mlflow.db
+*.db
+.DS_Store
+.Thumbs.db
+.idea/
+.vscode/
+
+# ==============================================================================
+# Local Demo & Presentation Files
+# ==============================================================================
+data/demo_bulk_reviews_20.xlsx
+docs/ECIE_Project_Presentation.pdf
