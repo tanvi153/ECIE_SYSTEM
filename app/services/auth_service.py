@@ -24,7 +24,8 @@ from app.core.security import (
     hash_session_token,
     verify_password,
 )
-from app.db.models import AuthSession, MerchantAccount
+from app.core.roles import UserRole, normalize_role
+from app.db.models import Account, AuthSession
 
 
 def _ensure_utc(dt: datetime) -> datetime:
@@ -42,11 +43,11 @@ def authenticate_account(
     """Authenticates a merchant/admin by username or email."""
     normalized = identifier.strip().lower()
     account = (
-        db.query(MerchantAccount)
+        db.query(Account)
         .filter(
             or_(
-                MerchantAccount.username == normalized,
-                MerchantAccount.email == normalized,
+                Account.username == normalized,
+                Account.email == normalized,
             )
         )
         .first()
@@ -175,17 +176,21 @@ def change_password(
 
 
 def enforce_store_scope(
-    account: MerchantAccount,
+    account: Account,
     requested_store_id: Optional[int] = None,
 ) -> Optional[int]:
     """
     Enforces strict server-side storefront isolation.
 
-    - `merchant`: Locked to `account.store_id`. Requesting another store raises 403.
-    - `admin`: May pass any `requested_store_id`, or `None` for global scope.
+    - `ADMIN`: May pass any `requested_store_id`, or `None` for global scope.
+    - `MERCHANT`: Locked to `account.store_id`. Requesting another store raises 403.
+    - `CUSTOMER`: Never authorized for storefront-scoped analytics (403).
     """
-    if account.role == "admin":
+    role = normalize_role(account.role)
+    if role == UserRole.ADMIN.value:
         return requested_store_id
+    if role != UserRole.MERCHANT.value:
+        raise ForbiddenError("Merchant privileges are required for storefront analytics.")
     if account.store_id is None:
         raise ForbiddenError("No storefront is assigned to this merchant account.")
     if requested_store_id is not None and requested_store_id != account.store_id:

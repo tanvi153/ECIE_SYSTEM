@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.deps import AuthContext
 from app.core.config import Settings
-from app.db.models import MerchantAccount
+from app.core.roles import home_path_for_role
+from app.db.models import Account
 from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
@@ -70,7 +71,7 @@ def login_controller(
         max_age=settings.session_ttl_hours * 3600,
         path="/",
     )
-    redirect_to = "/admin/overview" if account.role == "admin" else "/dashboard"
+    redirect_to = home_path_for_role(account.role)
     return LoginResponse(user=serialize_user(account), redirect_to=redirect_to)
 
 

@@ -4,13 +4,13 @@ SQLAlchemy ORM Models for E-CIE.
 1. Existing Amazon Reviews Warehouse tables (mapped faithfully to `ecie_fastapi_db`
    without adding breaking constraints to existing 3.1M-row data):
    - `Store` (`stores`)
-   - `ReviewerUser` (`users` — Amazon reviewers, NOT merchant login accounts)
+   - `ReviewerUser` (`users` — Amazon reviewers, NOT platform login accounts)
    - `Product` (`products`)
    - `Review` (`reviews`)
    - `ReviewText` (`review_text`)
 
-2. New Merchant SaaS Authentication & Session tables:
-   - `MerchantAccount` (`merchant_accounts`)
+2. Unified Three-Role Authentication & Session tables:
+   - `Account` (`accounts`, aliased as `MerchantAccount` for backward compatibility)
    - `AuthSession` (`auth_sessions`)
 """
 
@@ -22,6 +22,7 @@ from typing import List, Optional
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -33,6 +34,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.roles import UserRole
 from app.db.base import Base
 
 
@@ -53,7 +55,7 @@ class Store(Base):
 
 
 class ReviewerUser(Base):
-    """Amazon reviewer profile (228,120 rows). Distinct from MerchantAccount."""
+    """Amazon reviewer profile (228,120 rows). Distinct from Account."""
 
     __tablename__ = "users"
 
@@ -111,14 +113,24 @@ class ReviewText(Base):
 
 
 # ==============================================================================
-# 2. Merchant SaaS Authentication & Session Tables (New in Phase 4)
+# 2. Unified Three-Role Authentication & Session Tables
 # ==============================================================================
-class MerchantAccount(Base):
-    """Registered merchant or platform admin login account."""
+class Account(Base):
+    """Platform login account for ADMIN, MERCHANT, or CUSTOMER users."""
 
-    __tablename__ = "merchant_accounts"
+    __tablename__ = "accounts"
     __table_args__ = (
-        Index("ix_merchant_accounts_store_id", "store_id"),
+        Index("ix_accounts_store_id", "store_id"),
+        Index("ix_accounts_role", "role"),
+        CheckConstraint(
+            "role IN ('ADMIN', 'MERCHANT', 'CUSTOMER')",
+            name="valid_role",
+        ),
+        CheckConstraint(
+            "(role = 'MERCHANT' AND store_id IS NOT NULL) "
+            "OR (role IN ('ADMIN', 'CUSTOMER') AND store_id IS NULL)",
+            name="role_store_scope",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -126,7 +138,12 @@ class MerchantAccount(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    role: Mapped[str] = mapped_column(String(32), nullable=False, default="merchant", server_default="merchant")
+    role: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=UserRole.CUSTOMER.value,
+        server_default=UserRole.CUSTOMER.value,
+    )
     store_id: Mapped[Optional[int]] = mapped_column(
         BigInteger,
         ForeignKey("stores.store_id", ondelete="SET NULL"),
@@ -144,6 +161,10 @@ class MerchantAccount(Base):
     )
 
 
+# Backwards-compatibility alias during three-role transition
+MerchantAccount = Account
+
+
 class AuthSession(Base):
     """Server-side revocable authentication session (stores SHA-256 token hash only)."""
 
@@ -156,7 +177,7 @@ class AuthSession(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     account_id: Mapped[int] = mapped_column(
         Integer,
-        ForeignKey("merchant_accounts.id", ondelete="CASCADE"),
+        ForeignKey("accounts.id", ondelete="CASCADE"),
         nullable=False,
     )
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
@@ -166,4 +187,4 @@ class AuthSession(Base):
     user_agent: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     ip_address: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
 
-    account: Mapped[MerchantAccount] = relationship("MerchantAccount", back_populates="sessions")
+    account: Mapped[Account] = relationship("Account", back_populates="sessions")

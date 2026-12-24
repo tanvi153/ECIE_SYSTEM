@@ -41,7 +41,7 @@ def web_client():
                 email="m1@ecie.test",
                 full_name="Anker Manager",
                 password_hash=hash_password("MerchantPass#123"),
-                role="merchant",
+                role="MERCHANT",
                 store_id=1,
             ),
             MerchantAccount(
@@ -49,7 +49,7 @@ def web_client():
                 email="admin@ecie.test",
                 full_name="Platform Admin",
                 password_hash=hash_password("AdminPass#123"),
-                role="admin",
+                role="ADMIN",
                 store_id=None,
             ),
         ])

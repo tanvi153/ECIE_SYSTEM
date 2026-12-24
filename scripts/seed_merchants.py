@@ -105,7 +105,7 @@ def main() -> int:
             email=args.admin_email.lower(),
             full_name="Platform Administrator",
             password=admin_pwd,
-            role="admin",
+            role="ADMIN",
             store_id=None,
         )
         created += status == "created"
@@ -124,7 +124,7 @@ def main() -> int:
                     email=f"{slug}@merchant.ecie.local",
                     full_name=f"{store_name} Manager",
                     password=merchant_pwd,
-                    role="merchant",
+                    role="MERCHANT",
                     store_id=store_id,
                 )
                 created += status == "created"

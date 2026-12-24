@@ -95,7 +95,7 @@ def test_orm_warehouse_and_auth_models_roundtrip(sqlite_session_factory):
             email="anker@example.com",
             full_name="Anker Manager",
             password_hash="hashed-value-placeholder",
-            role="merchant",
+            role="MERCHANT",
             store_id=1,
         )
         session.add(account)
@@ -113,7 +113,7 @@ def test_orm_warehouse_and_auth_models_roundtrip(sqlite_session_factory):
         fetched = session.query(MerchantAccount).filter_by(username="anker_admin").one()
         assert fetched.store is not None and fetched.store.store_name == "Anker Direct"
         assert len(fetched.sessions) == 1
-        assert fetched.role == "merchant"
+        assert fetched.role == "MERCHANT"
 
 
 def test_session_scope_rolls_back_on_error(sqlite_session_factory):
@@ -188,7 +188,7 @@ def test_live_postgres_isolated_schema_and_preserved_data():
             "products",
             "reviews",
             "review_text",
-            "merchant_accounts",
+            "accounts",
             "auth_sessions",
             "alembic_version",
         }
@@ -204,7 +204,7 @@ def test_live_postgres_isolated_schema_and_preserved_data():
         assert expected_views.issubset(views)
 
         version = conn.execute(text("SELECT version_num FROM alembic_version;")).scalar()
-        assert version == "0002_merchant_auth"
+        assert version == "0003_three_role_accounts"
 
         assert conn.execute(text("SELECT count(*) FROM stores;")).scalar() == 500
         assert conn.execute(text("SELECT count(*) FROM users;")).scalar() == 228120

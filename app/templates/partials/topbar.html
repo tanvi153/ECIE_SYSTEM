@@ -8,7 +8,7 @@
 
   <div class="topbar-right">
     {% if current_user %}
-      {% if current_user.role == 'admin' %}
+      {% if current_user.role | upper == 'ADMIN' %}
         <span class="store-pill admin">Platform Admin</span>
       {% elif current_user.store and current_user.store.store_name %}
         <span class="store-pill">{{ current_user.store.store_name }}</span>

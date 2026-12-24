@@ -40,7 +40,7 @@ def _make_client(*, cookie_secure: bool = False, login_limit: int = 3):
                 email="sec@ecie.test",
                 full_name="Security Tester",
                 password_hash=hash_password("StrongPass#123"),
-                role="merchant",
+                role="MERCHANT",
                 store_id=1,
             )
         )

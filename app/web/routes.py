@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session
 from app.api.v1.deps import get_app_settings, get_db
 from app.core.config import Settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
-from app.db.models import MerchantAccount
+from app.core.roles import UserRole, home_path_for_role, normalize_role
+from app.db.models import Account
 from app.services.auth_service import resolve_session
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -66,7 +67,7 @@ def _render_protected(
         next_target = quote(request.url.path, safe="/")
         return RedirectResponse(url=f"/login?next={next_target}", status_code=302)
 
-    if admin_only and user.role != "admin":
+    if admin_only and normalize_role(user.role) != UserRole.ADMIN.value:
         return templates.TemplateResponse(
             request=request,
             name="pages/error.html",
@@ -98,7 +99,7 @@ def root_redirect(
     user = _resolve_web_user(request, db, settings)
     if user is None:
         return RedirectResponse(url="/login", status_code=302)
-    target = "/admin/overview" if user.role == "admin" else "/dashboard"
+    target = home_path_for_role(user.role)
     return RedirectResponse(url=target, status_code=302)
 
 

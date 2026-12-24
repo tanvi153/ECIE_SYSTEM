@@ -64,7 +64,7 @@ def e2e_client():
                 email="qa@ecie.test",
                 full_name="QA Merchant",
                 password_hash=hash_password("QaPass#123"),
-                role="merchant",
+                role="MERCHANT",
                 store_id=1,
             ),
             MerchantAccount(
@@ -72,7 +72,7 @@ def e2e_client():
                 email="qa_admin@ecie.test",
                 full_name="QA Admin",
                 password_hash=hash_password("QaAdmin#123"),
-                role="admin",
+                role="ADMIN",
                 store_id=None,
             ),
         ])

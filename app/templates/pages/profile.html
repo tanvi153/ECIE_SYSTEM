@@ -20,7 +20,7 @@
           <tr><th style="width:40%;">Full Name</th><td>{{ current_user.full_name }}</td></tr>
           <tr><th>Username</th><td><code>{{ current_user.username }}</code></td></tr>
           <tr><th>Email</th><td>{{ current_user.email }}</td></tr>
-          <tr><th>Role</th><td><span class="badge {% if current_user.role == 'admin' %}badge-info{% else %}badge-positive{% endif %}">{{ current_user.role | upper }}</span></td></tr>
+          <tr><th>Role</th><td><span class="badge {% if current_user.role | upper == 'ADMIN' %}badge-info{% else %}badge-positive{% endif %}">{{ current_user.role | upper }}</span></td></tr>
           <tr><th>Status</th><td><span class="badge {% if current_user.is_active %}badge-positive{% else %}badge-negative{% endif %}">{{ 'Active' if current_user.is_active else 'Inactive' }}</span></td></tr>
         </tbody>
       </table>

@@ -8,7 +8,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-UserRole = Literal["merchant", "admin"]
+UserRoleLiteral = Literal["ADMIN", "MERCHANT", "CUSTOMER"]
 
 
 class LoginRequest(BaseModel):
@@ -50,7 +50,7 @@ class UserProfileResponse(BaseModel):
     username: str
     email: str
     full_name: str
-    role: UserRole
+    role: UserRoleLiteral
     store_id: Optional[int] = None
     store_name: Optional[str] = None
     is_active: bool

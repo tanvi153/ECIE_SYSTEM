@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
-from app.db.models import AuthSession, MerchantAccount
+from app.core.roles import UserRole, normalize_role
+from app.db.models import Account, AuthSession
 from app.db.session import get_db as _get_db
 from app.services.auth_service import enforce_store_scope, resolve_session
 from app.services.ml_registry import MLRegistry
@@ -73,9 +74,9 @@ def get_current_user(auth: AuthContext = Depends(get_auth_context)) -> MerchantA
     return auth.account
 
 
-def require_admin(user: MerchantAccount = Depends(get_current_user)) -> MerchantAccount:
-    """Restricts access to platform administrators (`role == 'admin'`)."""
-    if user.role != "admin":
+def require_admin(user: Account = Depends(get_current_user)) -> Account:
+    """Restricts access to platform administrators (`role == 'ADMIN'`)."""
+    if normalize_role(user.role) != UserRole.ADMIN.value:
         raise ForbiddenError("Administrator privileges are required.")
     return user
 
