@@ -1,0 +1,63 @@
+{% extends "layouts/base.html" %}
+{% block title %}Product Recommender | E-CIE Merchant Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Smart Product Recommender</h2>
+    <p>Discover high-converting cross-sell bundles across 60,000 products with quality-weighted Smart Business Ranking.</p>
+  </div>
+</div>
+
+<div id="rec-error"></div>
+
+<section class="card">
+  <div class="pill-group mb-16" id="rec-mode-group">
+    <button type="button" class="pill-btn active" data-mode="text">Natural Language Search</button>
+    <button type="button" class="pill-btn" data-mode="asin">Catalog ASIN Lookup</button>
+  </div>
+
+  <div id="rec-text-wrap" class="form-group">
+    <label class="form-label" for="rec-text-query">Keywords, Specifications, or Category</label>
+    <input id="rec-text-query" class="form-input" type="text" value="Countertop Ice Maker Machine" placeholder="e.g. 'Refrigerator Water Filter', 'Wireless Headphones'">
+  </div>
+
+  <div id="rec-asin-wrap" class="form-group hidden">
+    <label class="form-label" for="rec-catalog-search">Search 60,000-Product Catalog</label>
+    <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <input id="rec-catalog-search" class="form-input" type="search" placeholder="Search title, category, or ASIN...">
+      <button id="rec-catalog-btn" type="button" class="btn btn-secondary btn-sm">Search</button>
+    </div>
+    <select id="rec-asin-select" class="form-select"></select>
+  </div>
+
+  <div class="grid-3 mt-16">
+    <div class="form-group" style="margin:0;">
+      <label class="form-label" for="rec-ranking">Ranking Strategy</label>
+      <select id="rec-ranking" class="form-select">
+        <option value="smart">Smart Business (65% Sim + 25% Rating + 10% Pop)</option>
+        <option value="semantic">Raw Semantic Match (Pure Similarity)</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label" for="rec-min-rating">Min Star Rating: <strong id="rec-rating-val">3.0</strong>&#9733;</label>
+      <input id="rec-min-rating" type="range" min="1.0" max="4.5" step="0.5" value="3.0" style="width:100%; margin-top:8px;">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label" for="rec-top-n">Recommendations (Top-N): <strong id="rec-topn-val">5</strong></label>
+      <input id="rec-top-n" type="range" min="1" max="15" step="1" value="5" style="width:100%; margin-top:8px;">
+    </div>
+  </div>
+
+  <div style="margin-top:16px;">
+    <button id="rec-run-btn" type="button" class="btn btn-primary">Find Recommendations</button>
+  </div>
+</section>
+
+<section id="rec-target-banner" class="hidden mt-16"></section>
+<section id="rec-results" class="mt-16"></section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/recommender.js"></script>
+{% endblock %}

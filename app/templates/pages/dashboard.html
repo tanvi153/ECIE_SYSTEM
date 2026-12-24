@@ -1,0 +1,67 @@
+{% extends "layouts/base.html" %}
+{% block title %}Dashboard | E-CIE Merchant Platform{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Welcome back, {{ current_user.full_name }}</h2>
+    <p id="dash-subtitle">Loading storefront intelligence metrics...</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="/reviews/analyze" class="btn btn-secondary btn-sm">Analyze Review</a>
+    <a href="/reviews/bulk-audit" class="btn btn-primary btn-sm">Upload Bulk Reviews</a>
+  </div>
+</div>
+
+<div id="dash-error"></div>
+
+<section class="grid-4" id="dash-kpis">
+  <div class="kpi-card"><div class="kpi-label">Customer Reviews</div><div class="skeleton" style="height:30px;margin-top:10px;width:60%;"></div></div>
+  <div class="kpi-card"><div class="kpi-label">Store Rating</div><div class="skeleton" style="height:30px;margin-top:10px;width:50%;"></div></div>
+  <div class="kpi-card"><div class="kpi-label">Net Sentiment Score</div><div class="skeleton" style="height:30px;margin-top:10px;width:55%;"></div></div>
+  <div class="kpi-card"><div class="kpi-label">Dissatisfied Customers</div><div class="skeleton" style="height:30px;margin-top:10px;width:65%;"></div></div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Sentiment Breakdown</h3>
+    <p class="card-sub">Positive vs negative customer review volume for your storefront.</p>
+    <div id="chart-sentiment-split" class="chart-box"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Store vs Monitored Platform Average</h3>
+    <p class="card-sub">Weighted average star rating and Net Sentiment Score comparison.</p>
+    <div id="chart-benchmark-compare" class="chart-box"></div>
+  </div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div>
+        <h3 class="card-title" style="margin:0;">Recent Dissatisfied Feedback</h3>
+        <p class="card-sub" style="margin:2px 0 0;">Latest negative sample reviews from your catalog.</p>
+      </div>
+      <a href="/voice-of-customer" style="font-size:12.5px; font-weight:600;">View all &rarr;</a>
+    </div>
+    <div id="dash-feedback-list"><div class="empty-state">Loading feedback...</div></div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Quick Actions</h3>
+    <p class="card-sub">Jump directly into E-CIE intelligence tools.</p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <a href="/reviews/analyze" class="btn btn-secondary" style="justify-content:flex-start;">Review Intelligence &amp; XAI — Explain token-level polarity</a>
+      <a href="/reviews/bulk-audit" class="btn btn-secondary" style="justify-content:flex-start;">Bulk Review Auditor — Upload CSV, TSV, or XLSX exports</a>
+      <a href="/products" class="btn btn-secondary" style="justify-content:flex-start;">Product Performance Matrix — Spot Hero vs At-Risk SKUs</a>
+      <a href="/recommender" class="btn btn-secondary" style="justify-content:flex-start;">Smart Product Recommender — Cross-sell 60,000 catalog items</a>
+      <a href="/analytics" class="btn btn-secondary" style="justify-content:flex-start;">Analytics &amp; Trends — Price tiers &amp; 2012–2023 history</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/dashboard.js"></script>
+{% endblock %}

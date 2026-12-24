@@ -1,0 +1,57 @@
+{% extends "layouts/base.html" %}
+{% block title %}Bulk Review Auditor | E-CIE Merchant Platform{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Bulk Review Auditor</h2>
+    <p>Upload CSV, TSV, or XLSX review exports for vectorized sentiment auditing and formula-safe CSV export.</p>
+  </div>
+  <button id="audit-sample-btn" type="button" class="btn btn-secondary">Load 25 Test Reviews</button>
+</div>
+
+<div id="audit-error"></div>
+
+<section class="card">
+  <div id="audit-dropzone" class="upload-zone">
+    <p style="margin:0 0 8px; font-weight:600;">Drop a .CSV, .TSV, or .XLSX file here, or choose from your computer</p>
+    <p style="margin:0 0 14px; font-size:12.5px; color:var(--text-muted);">Max file size: 10 MB &middot; Text column is auto-detected (or choose below after upload).</p>
+    <input id="audit-file-input" type="file" accept=".csv,.tsv,.xlsx" class="hidden">
+    <button id="audit-browse-btn" type="button" class="btn btn-primary btn-sm">Choose File</button>
+  </div>
+
+  <div id="audit-col-bar" class="filter-bar mt-16 hidden" style="margin-bottom:0;">
+    <label class="form-label" for="audit-col-select" style="margin:0;">Review Text Column:</label>
+    <select id="audit-col-select" class="form-select" style="width:auto; min-width:180px;"></select>
+    <button id="audit-reprocess-btn" type="button" class="btn btn-secondary btn-sm">Re-run with Column</button>
+  </div>
+</section>
+
+<section id="audit-results" class="hidden mt-16">
+  <div id="audit-kpis" class="grid-4"></div>
+
+  <div class="card mt-16">
+    <h3 class="card-title">Customer Polarity Breakdown</h3>
+    <div id="chart-audit-dist" class="chart-box" style="min-height:260px;"></div>
+  </div>
+
+  <div class="card mt-16">
+    <div class="page-header" style="margin-bottom:12px;">
+      <div>
+        <h3 class="card-title" style="margin:0;">Audited Records</h3>
+        <p id="audit-meta" class="card-sub" style="margin:2px 0 0;"></p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div id="audit-filters" class="pill-group"></div>
+        <button id="audit-export-btn" type="button" class="btn btn-primary btn-sm">Download CSV</button>
+      </div>
+    </div>
+    <div id="audit-table" class="table-wrap"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/bulk_audit.js"></script>
+{% endblock %}

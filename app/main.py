@@ -6,10 +6,12 @@ Run locally with:
 """
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.endpoints.health import root_health_router
 from app.api.v1.router import api_v1_router
@@ -19,6 +21,9 @@ from app.core.logging import configure_logging, get_logger
 from app.db.session import dispose_db, init_db
 from app.middleware.request_logging import RequestLoggingMiddleware
 from app.services.ml_registry import MLRegistry
+from app.web.routes import router as web_router
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 OPENAPI_TAGS = [
     {"name": "Health", "description": "Service liveness and dependency readiness probes."},
@@ -88,9 +93,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.add_middleware(RequestLoggingMiddleware)
 
-    # Routers
+    # Static assets & routers
+    if STATIC_DIR.exists():
+        application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     application.include_router(root_health_router)
     application.include_router(api_v1_router, prefix=app_settings.api_v1_prefix)
+    application.include_router(web_router)
 
     return application
 

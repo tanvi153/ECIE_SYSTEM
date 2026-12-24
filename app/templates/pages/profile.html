@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% block title %}Merchant Profile | E-CIE Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Merchant Profile</h2>
+    <p>Account details, role permissions, and assigned storefront scope.</p>
+  </div>
+  <a href="/settings" class="btn btn-secondary btn-sm">Security &amp; Sessions</a>
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <h3 class="card-title">Account Identity</h3>
+    <p class="card-sub">Registered credentials bound to this session.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <tbody>
+          <tr><th style="width:40%;">Full Name</th><td>{{ current_user.full_name }}</td></tr>
+          <tr><th>Username</th><td><code>{{ current_user.username }}</code></td></tr>
+          <tr><th>Email</th><td>{{ current_user.email }}</td></tr>
+          <tr><th>Role</th><td><span class="badge {% if current_user.role == 'admin' %}badge-info{% else %}badge-positive{% endif %}">{{ current_user.role | upper }}</span></td></tr>
+          <tr><th>Status</th><td><span class="badge {% if current_user.is_active %}badge-positive{% else %}badge-negative{% endif %}">{{ 'Active' if current_user.is_active else 'Inactive' }}</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Storefront Assignment</h3>
+    <p class="card-sub">Enforced server-side across all merchant API requests.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <tbody>
+          <tr><th style="width:40%;">Storefront</th><td>{{ current_user.store.store_name if current_user.store else 'Global Platform Scope (Admin)' }}</td></tr>
+          <tr><th>Store ID</th><td>{{ current_user.store_id if current_user.store_id is not none else 'All Stores' }}</td></tr>
+          <tr><th>Created At</th><td>{{ current_user.created_at.strftime('%Y-%m-%d %H:%M UTC') if current_user.created_at else '—' }}</td></tr>
+          <tr><th>Last Login</th><td>{{ current_user.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if current_user.last_login_at else '—' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

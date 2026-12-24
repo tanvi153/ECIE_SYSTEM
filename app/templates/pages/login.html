@@ -1,0 +1,70 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Sign In | E-CIE Merchant Platform{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <img src="/static/img/logo.svg" alt="E-CIE Logo" width="42" height="42">
+    <div>
+      <h1>E-CIE Platform</h1>
+      <span>Merchant Intelligence Suite</span>
+    </div>
+  </div>
+
+  <p style="margin:0 0 18px; color:var(--text-secondary); font-size:13.5px;">
+    Sign in with your registered merchant or administrator credentials to access your storefront analytics and AI diagnostics.
+  </p>
+
+  <div id="login-error"></div>
+
+  <form id="login-form" autocomplete="on" data-next="{{ next_url | default('') }}">
+    <div class="form-group">
+      <label class="form-label" for="identifier">Username or Email</label>
+      <input class="form-input" id="identifier" name="identifier" type="text" required minlength="2" maxlength="255" placeholder="e.g. anker_direct or manager@store.com" autofocus>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input class="form-input" id="password" name="password" type="password" required minlength="1" maxlength="72" placeholder="Enter your password">
+    </div>
+
+    <button id="login-submit" type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+      Sign In to Dashboard
+    </button>
+  </form>
+
+  <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border-subtle); font-size:12px; color:var(--text-muted); text-align:center;">
+    Protected by salted bcrypt hashing &amp; revocable server-side sessions.
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("login-submit");
+  const errBox = document.getElementById("login-error");
+  ECIE.clear(errBox);
+  btn.disabled = true;
+  btn.textContent = "Signing in...";
+
+  try {
+    const data = await ECIE.apiFetch("/api/v1/auth/login", {
+      method: "POST",
+      body: {
+        identifier: document.getElementById("identifier").value.trim(),
+        password: document.getElementById("password").value,
+      },
+    });
+    const nextUrl = e.target.dataset.next || "";
+    const safeNext = nextUrl.startsWith("/") && !nextUrl.startsWith("//") ? nextUrl : "";
+    window.location.href = safeNext || data.redirect_to || "/dashboard";
+  } catch (err) {
+    ECIE.showErrorBanner(errBox, err.message);
+    btn.disabled = false;
+    btn.textContent = "Sign In to Dashboard";
+  }
+});
+</script>
+{% endblock %}

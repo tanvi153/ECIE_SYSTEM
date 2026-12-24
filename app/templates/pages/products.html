@@ -1,0 +1,54 @@
+{% extends "layouts/base.html" %}
+{% block title %}Product Matrix | E-CIE Merchant Platform{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Product Performance Matrix</h2>
+    <p>Identify top-performing Hero SKUs (&ge;3.8&#9733;) and At-Risk items (&le;3.0&#9733;) requiring quality attention.</p>
+  </div>
+</div>
+
+<div id="prod-error"></div>
+
+<section class="grid-2">
+  <div class="card">
+    <h3 class="card-title">Top Hero Products</h3>
+    <p class="card-sub">High-volume listings with strong positive sentiment (&ge;3.8&#9733;).</p>
+    <div id="hero-table" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">At-Risk Products</h3>
+    <p class="card-sub">Listings with elevated complaint risk (&le;3.0&#9733;).</p>
+    <div id="risk-table" class="table-wrap"><div class="empty-state">Loading...</div></div>
+  </div>
+</section>
+
+<section class="card mt-16">
+  <h3 class="card-title">Catalog Price vs Satisfaction Distribution</h3>
+  <p class="card-sub">Bubble size reflects review volume across your storefront catalog sample.</p>
+  <div id="chart-price-scatter" class="chart-box"></div>
+</section>
+
+<section class="card mt-16">
+  <div class="page-header" style="margin-bottom:12px;">
+    <div>
+      <h3 class="card-title" style="margin:0;">Full Store Catalog</h3>
+      <p class="card-sub" style="margin:2px 0 0;">Filter by performance tier and browse paginated product records.</p>
+    </div>
+    <div class="pill-group" id="tier-filters">
+      <button type="button" class="pill-btn active" data-tier="">All</button>
+      <button type="button" class="pill-btn" data-tier="hero">Hero (&ge;3.8&#9733;)</button>
+      <button type="button" class="pill-btn" data-tier="standard">Standard</button>
+      <button type="button" class="pill-btn" data-tier="at_risk">At-Risk (&le;3.0&#9733;)</button>
+    </div>
+  </div>
+  <div id="catalog-table" class="table-wrap"><div class="empty-state">Loading catalog...</div></div>
+  <div id="catalog-pagination" class="pagination-bar"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/products.js"></script>
+{% endblock %}

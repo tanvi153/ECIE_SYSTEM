@@ -1,0 +1,68 @@
+{% extends "layouts/base.html" %}
+{% block title %}Analytics & Trends | E-CIE Merchant Platform{% endblock %}
+{% block head_extra %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Analytics &amp; Marketplace Trends</h2>
+    <p>Category benchmarks, price-tier satisfaction, and longitudinal rating trends (2012–2023).</p>
+  </div>
+  <div class="filter-bar" style="margin:0;">
+    <select id="trend-year-from" class="form-select" style="width:auto;">
+      <option value="2012">From 2012</option>
+      <option value="2016">From 2016</option>
+      <option value="2018">From 2018</option>
+      <option value="2020">From 2020</option>
+    </select>
+    <select id="trend-year-to" class="form-select" style="width:auto;">
+      <option value="2023">To 2023</option>
+      <option value="2022">To 2022</option>
+      <option value="2021">To 2021</option>
+    </select>
+    <button id="trend-apply-btn" class="btn btn-primary btn-sm" type="button">Apply</button>
+  </div>
+</div>
+
+<div id="analytics-error"></div>
+
+<section class="grid-2">
+  <div class="card">
+    <h3 class="card-title">Category Benchmark Comparison</h3>
+    <p class="card-sub">Your storefront compared against the weighted average of all monitored stores.</p>
+    <div id="bench-table" class="table-wrap"><div class="empty-state">Loading benchmarks...</div></div>
+    <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle);">
+      <strong style="font-size:13px;">Action Playbook <span class="badge badge-info">Illustrative</span></strong>
+      <ol style="margin:8px 0 0; padding-left:18px; color:var(--text-secondary); font-size:13px; line-height:1.7;">
+        <li>Prioritize quality fixes on At-Risk SKUs in the Product Matrix to curb avoidable complaints.</li>
+        <li>Bundle Hero products with complementary items via the Smart Product Recommender.</li>
+        <li>Monitor verified review sentiment shifts after listing or packaging changes.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Customer Satisfaction by Price Tier</h3>
+    <p class="card-sub">Weighted average rating across catalog price bands.</p>
+    <div id="chart-price-tiers" class="chart-box"></div>
+  </div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Category Sentiment Distribution (100%)</h3>
+    <p class="card-sub">Normalized positive vs negative review ratio across marketplace categories.</p>
+    <div id="chart-cat-sentiment" class="chart-box"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Longitudinal Rating Trend</h3>
+    <p class="card-sub">Weighted annual average star rating by category.</p>
+    <div id="chart-yearly-trend" class="chart-box"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/analytics.js"></script>
+{% endblock %}

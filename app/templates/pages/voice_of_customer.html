@@ -1,0 +1,98 @@
+{% extends "layouts/base.html" %}
+{% block title %}Voice of Customer | E-CIE Merchant Platform{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Voice of Customer Diagnostics</h2>
+    <p>Root-cause polarity drivers, prescriptive advisories, and dissatisfied customer feedback.</p>
+  </div>
+  <a href="/reviews/analyze" class="btn btn-primary btn-sm">Run Live XAI Analysis</a>
+</div>
+
+<div class="alert alert-info">
+  <strong>Transparency Note:</strong> Driver phrases and advisory cards below are illustrative templates for demonstration. For live per-review token attribution, use <a href="/reviews/analyze"><strong>Review Analyzer (XAI)</strong></a>.
+</div>
+
+<div id="voc-error"></div>
+
+<section class="grid-2">
+  <div class="card">
+    <h3 class="card-title" style="color:var(--danger);">Top Dissatisfaction Drivers</h3>
+    <p class="card-sub">Common pain-point tokens linked to negative reviews.</p>
+    <div id="voc-pain-points" class="driver-chips"></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title" style="color:var(--success);">Top Satisfaction Drivers</h3>
+    <p class="card-sub">Common phrases driving 5-star ratings and repeat purchases.</p>
+    <div id="voc-strengths" class="driver-chips"></div>
+  </div>
+</section>
+
+<section class="mt-20">
+  <h3 style="margin:0 0 12px; font-size:15.5px;">Prescriptive Action Advisories <span class="badge badge-info">Illustrative</span></h3>
+  <div id="voc-advisories" class="grid-3"></div>
+</section>
+
+<section class="card mt-20">
+  <h3 class="card-title">Recent Dissatisfied Customer Feedback Feed</h3>
+  <p class="card-sub">Verified negative sample reviews recorded for this storefront.</p>
+  <div id="voc-feedback"><div class="empty-state">Loading feedback samples...</div></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { el, clear, apiFetch, showErrorBanner } = window.ECIE;
+  try {
+    const data = await apiFetch("/api/v1/analytics/voice-of-customer?limit=10");
+
+    const painBox = document.getElementById("voc-pain-points");
+    data.pain_points.forEach((p) => {
+      painBox.appendChild(el("span", { className: "xai-token-neg", text: `${p.phrase} (${p.weight.toFixed(2)})` }));
+    });
+
+    const strBox = document.getElementById("voc-strengths");
+    data.strengths.forEach((p) => {
+      strBox.appendChild(el("span", { className: "xai-token-pos", text: `${p.phrase} (+${p.weight.toFixed(2)})` }));
+    });
+
+    const advBox = document.getElementById("voc-advisories");
+    data.advisories.forEach((adv) => {
+      const card = el("div", { className: "card" }, [
+        el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;" }, [
+          el("strong", { text: adv.title }),
+          el("span", { className: "badge badge-neutral", text: adv.category }),
+        ]),
+        el("p", { style: "margin:0 0 8px; color:var(--text-secondary); font-size:13px;", text: adv.summary }),
+        el("p", { style: "margin:0; font-size:12.5px;" }, [
+          el("strong", { text: "Suggested action: " }),
+          adv.action,
+        ]),
+      ]);
+      advBox.appendChild(card);
+    });
+
+    const fbBox = document.getElementById("voc-feedback");
+    clear(fbBox);
+    if (!data.recent_negative_feedback.length) {
+      fbBox.appendChild(el("div", { className: "empty-state", text: "No negative sample reviews recorded for this storefront." }));
+      return;
+    }
+    data.recent_negative_feedback.forEach((item) => {
+      fbBox.appendChild(el("div", { className: "feedback-card" }, [
+        el("div", { className: "feedback-header" }, [
+          el("strong", { text: item.product }),
+          el("span", { className: "badge badge-negative", text: `${item.rating.toFixed(1)} ★ Negative` }),
+        ]),
+        el("div", { className: "feedback-title", text: `"${item.title}"` }),
+        el("div", { className: "feedback-body", text: item.text }),
+      ]));
+    });
+  } catch (err) {
+    showErrorBanner(document.getElementById("voc-error"), err.message);
+  }
+});
+</script>
+{% endblock %}
