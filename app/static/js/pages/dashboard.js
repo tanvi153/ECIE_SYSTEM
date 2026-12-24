@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!window.Plotly) return;
     const labels = ["Positive", "Negative"];
     const values = [kpis.positive_reviews, kpis.negative_reviews];
-    const colors = ["#10B981", "#EF4444"];
+    const colors = ["#10B981", "#F43F5E"];
     if (kpis.neutral_reviews > 0) {
       labels.splice(1, 0, "Neutral");
       values.splice(1, 0, kpis.neutral_reviews);
@@ -24,14 +24,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       x: labels,
       y: values,
       type: "bar",
-      marker: { color: colors },
+      marker: { color: colors, opacity: 0.9 },
       text: values.map((v) => formatNumber(v)),
       textposition: "auto",
     }], {
-      margin: { t: 16, r: 16, b: 36, l: 50 },
+      margin: { t: 12, r: 12, b: 32, l: 48 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
-      yaxis: { gridcolor: "#e2e8f0" },
+      font: { family: "Inter, sans-serif", color: "#52525b", size: 12 },
+      yaxis: { gridcolor: "#f4f4f5", zerolinecolor: "#e4e4e7" },
     }, { responsive: true, displayModeBar: false });
   }
 
@@ -45,22 +46,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         x: ["Net Sentiment (%)", "Avg Rating (×20)"],
         y: [nssRow.store_value, ratingRow.store_value * 20],
         type: "bar",
-        marker: { color: "#2563EB" },
+        marker: { color: "#18181B" },
       },
       {
         name: "Monitored Stores Avg",
         x: ["Net Sentiment (%)", "Avg Rating (×20)"],
         y: [nssRow.platform_avg, ratingRow.platform_avg * 20],
         type: "bar",
-        marker: { color: "#94A3B8" },
+        marker: { color: "#D4D4D8" },
       },
     ], {
       barmode: "group",
-      margin: { t: 16, r: 16, b: 36, l: 45 },
-      legend: { orientation: "h", y: 1.12 },
+      margin: { t: 12, r: 12, b: 32, l: 42 },
+      legend: { orientation: "h", y: 1.14 },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
-      yaxis: { gridcolor: "#e2e8f0" },
+      font: { family: "Inter, sans-serif", color: "#52525b", size: 12 },
+      yaxis: { gridcolor: "#f4f4f5", zerolinecolor: "#e4e4e7" },
     }, { responsive: true, displayModeBar: false });
   }
 

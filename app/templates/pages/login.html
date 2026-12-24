@@ -4,15 +4,15 @@
 {% block content %}
 <div class="auth-card">
   <div class="auth-logo">
-    <img src="/static/img/logo.svg" alt="E-CIE Logo" width="42" height="42">
+    <img src="/static/img/logo.svg" alt="E-CIE Logo" width="36" height="36">
     <div>
       <h1>E-CIE Platform</h1>
-      <span>Merchant Intelligence Suite</span>
+      <span>Merchant Intelligence</span>
     </div>
   </div>
 
-  <p style="margin:0 0 18px; color:var(--text-secondary); font-size:13.5px;">
-    Sign in with your registered merchant or administrator credentials to access your storefront analytics and AI diagnostics.
+  <p style="margin:0 0 22px; color:var(--text-muted); font-size:13px;">
+    Sign in to continue to your storefront workspace.
   </p>
 
   <div id="login-error"></div>
@@ -20,22 +20,18 @@
   <form id="login-form" autocomplete="on" data-next="{{ next_url | default('') }}">
     <div class="form-group">
       <label class="form-label" for="identifier">Username or Email</label>
-      <input class="form-input" id="identifier" name="identifier" type="text" required minlength="2" maxlength="255" placeholder="e.g. anker_direct or manager@store.com" autofocus>
+      <input class="form-input" id="identifier" name="identifier" type="text" required minlength="2" maxlength="255" placeholder="anker_direct or manager@store.com" autofocus>
     </div>
 
     <div class="form-group">
       <label class="form-label" for="password">Password</label>
-      <input class="form-input" id="password" name="password" type="password" required minlength="1" maxlength="72" placeholder="Enter your password">
+      <input class="form-input" id="password" name="password" type="password" required minlength="1" maxlength="72" placeholder="••••••••">
     </div>
 
-    <button id="login-submit" type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
-      Sign In to Dashboard
+    <button id="login-submit" type="submit" class="btn btn-primary btn-block" style="margin-top:10px;">
+      Continue
     </button>
   </form>
-
-  <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border-subtle); font-size:12px; color:var(--text-muted); text-align:center;">
-    Protected by salted bcrypt hashing &amp; revocable server-side sessions.
-  </div>
 </div>
 {% endblock %}
 
@@ -63,7 +59,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   } catch (err) {
     ECIE.showErrorBanner(errBox, err.message);
     btn.disabled = false;
-    btn.textContent = "Sign In to Dashboard";
+    btn.textContent = "Continue";
   }
 });
 </script>

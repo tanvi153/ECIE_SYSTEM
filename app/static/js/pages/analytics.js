@@ -27,14 +27,15 @@ document.addEventListener("DOMContentLoaded", () => {
         x: data.price_tiers.map((t) => t.tier),
         y: data.price_tiers.map((t) => t.avg_rating),
         type: "bar",
-        marker: { color: ["#60A5FA", "#3B82F6", "#2563EB", "#1D4ED8"] },
+        marker: { color: ["#d4d4d8", "#a1a1aa", "#52525b", "#18181b"] },
         text: data.price_tiers.map((t) => t.avg_rating.toFixed(2)),
         textposition: "auto",
       }], {
-        margin: { t: 16, r: 16, b: 56, l: 44 },
-        yaxis: { range: [2, 5], title: "Weighted Avg Rating (★)", gridcolor: "#e2e8f0" },
+        margin: { t: 12, r: 12, b: 56, l: 44 },
+        yaxis: { range: [2, 5], title: "Weighted Avg Rating (★)", gridcolor: "#f4f4f5" },
         paper_bgcolor: "transparent",
         plot_bgcolor: "transparent",
+        font: { family: "Inter, sans-serif", color: "#52525b", size: 12 },
       }, { responsive: true, displayModeBar: false });
     }
   }
