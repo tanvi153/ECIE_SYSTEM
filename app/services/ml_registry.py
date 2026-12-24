@@ -5,12 +5,15 @@ Replaces Streamlit's `@st.cache_resource` and `@st.cache_data`. Artifacts are
 loaded once during FastAPI `lifespan` startup and shared across requests.
 """
 
+import ctypes
+import gc
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from app.core.config import Settings
@@ -18,6 +21,17 @@ from app.core.exceptions import ServiceUnavailableError
 from app.core.logging import get_logger
 
 logger = get_logger("app.ml_registry")
+
+
+def _release_memory() -> None:
+    """Runs GC and asks glibc to return freed heap pages to the OS on Linux."""
+    gc.collect()
+    try:
+        libc = ctypes.CDLL("libc.so.6")
+        if hasattr(libc, "malloc_trim"):
+            libc.malloc_trim(0)
+    except Exception:
+        pass
 
 
 @dataclass
@@ -40,20 +54,41 @@ class MLRegistry:
         self._load_recommender()
         self._load_snapshots()
 
+    def _evict_recommender(self) -> None:
+        if self.recommender_bundle is not None or self.products_df is not None:
+            self.recommender_bundle = None
+            self.products_df = None
+            self.asin_to_idx = {}
+            _release_memory()
+
+    def _evict_sentiment(self) -> None:
+        if self.sentiment_pipeline is not None:
+            self.sentiment_pipeline = None
+            _release_memory()
+
     def _load_sentiment(self) -> None:
+        if self.settings.single_model_mode:
+            self._evict_recommender()
         path = self.settings.sentiment_pipeline_path
         if path.exists():
             self.sentiment_pipeline = joblib.load(path)
+            _release_memory()
             logger.info("Loaded sentiment pipeline from %s", path.name)
         else:
             logger.warning("Sentiment pipeline not found at %s", path)
 
     def _load_recommender(self) -> None:
+        if self.settings.single_model_mode:
+            self._evict_sentiment()
         path = self.settings.recommender_model_path
         if not path.exists():
             logger.warning("Recommender bundle not found at %s", path)
             return
         bundle = joblib.load(path)
+        nn_model = bundle.get("nn_model")
+        fit_x = getattr(nn_model, "_fit_X", None)
+        if fit_x is not None and getattr(fit_x, "dtype", None) == np.float64:
+            nn_model._fit_X = fit_x.astype(np.float32)
         self.recommender_bundle = bundle
         df = bundle.get("products_df")
         if df is None:
@@ -66,6 +101,7 @@ class MLRegistry:
                 str(asin).strip().upper(): idx
                 for idx, asin in enumerate(self.products_df["parent_asin"])
             }
+        _release_memory()
         logger.info(
             "Loaded recommender bundle from %s (%d products)",
             path.name,

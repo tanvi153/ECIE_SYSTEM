@@ -64,6 +64,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = 10
     max_batch_rows: int = 50000
 
+    # Memory optimization for constrained hosts (e.g., Render Free 512 MB RAM)
+    lazy_load_models: bool = False
+    single_model_mode: bool = False
+
     # MLflow & Paths
     mlflow_experiment_name: str = "ECIE_Sentiment_Analysis"
     mlflow_tracking_uri: str = f"sqlite:///{(PROJECT_ROOT / 'experiments' / 'mlflow.db').as_posix()}"

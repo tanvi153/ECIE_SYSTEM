@@ -66,15 +66,27 @@ def _run_dataframe_audit(
     work_df = df.head(max_rows).copy()
 
     cleaned_batch = work_df[chosen_col].fillna("").astype(str).apply(clean_text_for_inference)
-    preds = pipeline.predict(cleaned_batch)
-    work_df["Predicted_Sentiment"] = [str(p) for p in preds]
+    chunk_size = 1000
+    preds_all: List[str] = []
+    confs_all: List[float] = []
+    has_proba = hasattr(pipeline, "predict_proba")
+    classes = [str(c) for c in getattr(pipeline, "classes_", [])]
 
-    if hasattr(pipeline, "predict_proba"):
-        probs = pipeline.predict_proba(cleaned_batch)
-        max_probs = np.max(probs, axis=1)
-        work_df["Confidence (%)"] = np.round(max_probs * 100.0, 1)
-    else:
-        work_df["Confidence (%)"] = np.nan
+    for start in range(0, len(cleaned_batch), chunk_size):
+        chunk = cleaned_batch.iloc[start:start + chunk_size]
+        if has_proba and classes:
+            # Single TF-IDF transform per chunk (saves ~50% CPU and peak RAM vs predict + predict_proba)
+            probs = pipeline.predict_proba(chunk)
+            best_idx = np.argmax(probs, axis=1)
+            preds_all.extend(classes[i] for i in best_idx)
+            confs_all.extend(np.round(probs[np.arange(len(best_idx)), best_idx] * 100.0, 1).tolist())
+        else:
+            chunk_preds = pipeline.predict(chunk)
+            preds_all.extend(str(p) for p in chunk_preds)
+            confs_all.extend([float("nan")] * len(chunk_preds))
+
+    work_df["Predicted_Sentiment"] = preds_all
+    work_df["Confidence (%)"] = confs_all
 
     sentiments_lower = work_df["Predicted_Sentiment"].astype(str).str.lower()
     counts = sentiments_lower.value_counts()

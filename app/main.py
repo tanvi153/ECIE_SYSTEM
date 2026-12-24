@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         application.state.settings = app_settings
         application.state.db_engine = init_db(app_settings.database_url)
         registry = MLRegistry(app_settings)
-        if app_settings.app_env != "testing":
+        if app_settings.app_env != "testing" and not app_settings.lazy_load_models:
             registry.load_all()
         application.state.registry = registry
         logger.info(

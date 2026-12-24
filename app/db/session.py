@@ -30,10 +30,10 @@ def build_engine(database_url: str, *, echo: bool = False) -> Engine:
         database_url,
         echo=echo,
         pool_pre_ping=True,
-        pool_size=5,
-        max_overflow=10,
-        pool_recycle=1800,
-        connect_args={"connect_timeout": 5},
+        pool_size=3,
+        max_overflow=5,
+        pool_recycle=300,
+        connect_args={"connect_timeout": 10},
     )
 
 

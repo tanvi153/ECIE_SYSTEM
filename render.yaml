@@ -1,0 +1,48 @@
+# Render Blueprint for E-CIE (Free Docker Web Service)
+# Docs: https://render.com/docs/blueprint-spec
+# Never commit secret values here — set DATABASE_URL, SECRET_KEY, and CORS_ORIGINS
+# in the Render Dashboard after creating the service.
+
+services:
+  - type: web
+    name: ecie-platform
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: ANALYTICS_DATA_MODE
+        value: snapshot
+      - key: LAZY_LOAD_MODELS
+        value: "true"
+      - key: SINGLE_MODEL_MODE
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_TTL_HOURS
+        value: "24"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: LOGIN_RATE_LIMIT_PER_MIN
+        value: "10"
+      - key: API_RATE_LIMIT_PER_MIN
+        value: "60"
+      - key: MAX_UPLOAD_MB
+        value: "4"
+      - key: MAX_BATCH_ROWS
+        value: "5000"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false

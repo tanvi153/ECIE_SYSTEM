@@ -15,23 +15,39 @@ __pycache__
 .pytest_cache
 .ipynb_checkpoints
 
-# Large raw datasets & local experiment artifacts (not needed for app runtime)
-data/raw/*.csv
-data/processed/*.csv
-data/processed/*.parquet
+# Raw datasets, training data & local experiment artifacts (not needed at runtime)
+data/raw/
+data/processed/
+data/demo_bulk_reviews_20.xlsx
+data/products_sample.csv
+data/powerbi/master_unified_report.tsv
+data/powerbi/category_store_sentiment.csv
+data/powerbi/rating_trends_monthly.csv
 experiments/
 mlruns/
 *.db
 *.log
 
-# Local secrets & docs/notebooks/tests
-.env
-.env.local
-*.pem
-*.key
+# Unused legacy model splits (sentiment_pipeline.joblib & recommender.joblib are copied explicitly)
+models/sentiment_model.joblib
+models/tfidf_vectorizer.joblib
+
+# Training scripts, local docs, notebooks, tests & helpers
+src/
 docs/
 notebooks/
 tests/
 scripts/
 run_app.sh
 README.md
+render.yaml
+docker-compose.yml
+pytest.ini
+
+# Local secrets
+.env
+.env.local
+.env.*
+!.env.example
+*.pem
+*.key
