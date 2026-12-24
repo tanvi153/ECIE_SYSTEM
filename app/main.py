@@ -1,0 +1,85 @@
+"""
+FastAPI Application Factory and Entry Point for E-CIE.
+
+Run locally with:
+    uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+"""
+
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.endpoints.health import root_health_router
+from app.api.v1.router import api_v1_router
+from app.core.config import Settings, get_settings
+from app.core.exceptions import register_exception_handlers
+from app.core.logging import configure_logging, get_logger
+from app.middleware.request_logging import RequestLoggingMiddleware
+
+OPENAPI_TAGS = [
+    {
+        "name": "Health",
+        "description": "Service liveness and dependency readiness probes.",
+    },
+]
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Creates and configures a FastAPI application instance."""
+    app_settings = settings or get_settings()
+    configure_logging(app_settings.log_level)
+    logger = get_logger("app.main")
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        application.state.settings = app_settings
+        logger.info(
+            "Starting %s v%s [env=%s, mode=%s]",
+            app_settings.app_name,
+            app_settings.app_version,
+            app_settings.app_env,
+            app_settings.analytics_data_mode,
+        )
+        try:
+            yield
+        finally:
+            logger.info("Shutting down %s", app_settings.app_name)
+
+    application = FastAPI(
+        title=app_settings.app_name,
+        version=app_settings.app_version,
+        description=(
+            "Modular REST API backend for the Enterprise E-Commerce Intelligence Engine "
+            "(E-CIE) Merchant SaaS Dashboard. Supports versioned endpoints under "
+            f"`{app_settings.api_v1_prefix}`."
+        ),
+        docs_url="/docs",
+        redoc_url="/redoc",
+        openapi_url="/openapi.json",
+        openapi_tags=OPENAPI_TAGS,
+        lifespan=lifespan,
+    )
+
+    # Centralized exception handling
+    register_exception_handlers(application)
+
+    # Middleware (outermost runs first)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=app_settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
+    )
+    application.add_middleware(RequestLoggingMiddleware)
+
+    # Routers
+    application.include_router(root_health_router)
+    application.include_router(api_v1_router, prefix=app_settings.api_v1_prefix)
+
+    return application
+
+
+app = create_app()
