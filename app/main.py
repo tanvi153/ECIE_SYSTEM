@@ -19,7 +19,10 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.db.session import dispose_db, init_db
+from app.middleware.csrf import CSRFOriginMiddleware
+from app.middleware.rate_limit import RateLimitMiddleware, SlidingWindowLimiter
 from app.middleware.request_logging import RequestLoggingMiddleware
+from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.services.ml_registry import MLRegistry
 from app.web.routes import router as web_router
 
@@ -83,13 +86,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Centralized exception handling
     register_exception_handlers(application)
 
-    # Middleware (outermost runs first)
+    # Middleware (outermost runs first — added last runs first)
+    rate_limiter = SlidingWindowLimiter()
+    application.state.rate_limiter = rate_limiter
+
     application.add_middleware(
         CORSMiddleware,
         allow_origins=app_settings.cors_origins_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["*"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+    )
+    application.add_middleware(
+        CSRFOriginMiddleware,
+        session_cookie_name=app_settings.session_cookie_name,
+        allowed_origins=app_settings.cors_origins_list,
+    )
+    application.add_middleware(
+        RateLimitMiddleware,
+        enabled=app_settings.rate_limit_enabled,
+        login_limit_per_min=app_settings.login_rate_limit_per_min,
+        api_limit_per_min=app_settings.api_rate_limit_per_min,
+        limiter=rate_limiter,
+    )
+    application.add_middleware(
+        SecurityHeadersMiddleware,
+        enable_hsts=app_settings.cookie_secure,
     )
     application.add_middleware(RequestLoggingMiddleware)
 

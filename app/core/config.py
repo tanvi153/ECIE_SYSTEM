@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     session_ttl_hours: int = 24
     cookie_secure: bool = False
     cors_origins: str = "http://127.0.0.1:8000,http://localhost:8000"
+    rate_limit_enabled: bool = True
+    login_rate_limit_per_min: int = 10
+    api_rate_limit_per_min: int = 60
 
     # Upload guardrails (used in Phases 6 & 8)
     max_upload_mb: int = 10
