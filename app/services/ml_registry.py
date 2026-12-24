@@ -32,6 +32,7 @@ class MLRegistry:
     seller_catalog_df: Optional[pd.DataFrame] = None
     seller_feedback: Optional[Dict[str, Dict[str, List[Dict[str, Any]]]]] = None
     powerbi_master_df: Optional[pd.DataFrame] = None
+    price_vs_rating_df: Optional[pd.DataFrame] = None
 
     def load_all(self) -> None:
         """Best-effort eager preload at startup (never crashes process if missing)."""
@@ -103,6 +104,11 @@ class MLRegistry:
             self.powerbi_master_df = pd.read_csv(master_csv)
             logger.info("Loaded master_unified_report.csv (%d rows)", len(self.powerbi_master_df))
 
+        pvr_csv = data_dir / "powerbi" / "price_vs_rating_catalog.csv"
+        if pvr_csv.exists():
+            self.price_vs_rating_df = pd.read_csv(pvr_csv)
+            logger.info("Loaded price_vs_rating_catalog.csv (%d rows)", len(self.price_vs_rating_df))
+
     def require_sentiment_pipeline(self) -> Any:
         if self.sentiment_pipeline is None:
             self._load_sentiment()
@@ -132,6 +138,11 @@ class MLRegistry:
             self._load_snapshots()
         return self.powerbi_master_df if self.powerbi_master_df is not None else pd.DataFrame()
 
+    def get_price_vs_rating_df(self) -> pd.DataFrame:
+        if self.price_vs_rating_df is None:
+            self._load_snapshots()
+        return self.price_vs_rating_df if self.price_vs_rating_df is not None else pd.DataFrame()
+
     def get_sentiment_classes(self) -> List[str]:
         if self.sentiment_pipeline is None:
             self._load_sentiment()
@@ -147,3 +158,4 @@ class MLRegistry:
         self.seller_catalog_df = None
         self.seller_feedback = None
         self.powerbi_master_df = None
+        self.price_vs_rating_df = None

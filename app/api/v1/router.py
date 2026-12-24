@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     analytics,
     audit,
     auth,
+    customer,
     recommendations,
     sentiment,
 )
@@ -21,6 +22,7 @@ api_v1_router.include_router(api_health_router)
 api_v1_router.include_router(auth.router)
 api_v1_router.include_router(analytics.router)
 api_v1_router.include_router(admin.router)
+api_v1_router.include_router(customer.router)
 api_v1_router.include_router(sentiment.router)
 api_v1_router.include_router(audit.router)
 api_v1_router.include_router(recommendations.router)

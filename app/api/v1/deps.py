@@ -21,7 +21,7 @@ from app.services.ml_registry import MLRegistry
 class AuthContext:
     """Authenticated principal and active server-side session."""
 
-    account: MerchantAccount
+    account: Account
     session: AuthSession
 
 
@@ -69,8 +69,8 @@ def get_auth_context(
     return AuthContext(account=account, session=session_row)
 
 
-def get_current_user(auth: AuthContext = Depends(get_auth_context)) -> MerchantAccount:
-    """Returns the authenticated MerchantAccount."""
+def get_current_user(auth: AuthContext = Depends(get_auth_context)) -> Account:
+    """Returns the authenticated Account."""
     return auth.account
 
 
@@ -93,7 +93,7 @@ require_customer = require_roles(UserRole.CUSTOMER)
 
 def resolve_store_scope(
     store_id: Optional[int] = Query(default=None, ge=1, description="Optional store_id (admins only; merchants are locked to their own store)."),
-    user: MerchantAccount = Depends(get_current_user),
+    user: Account = Depends(get_current_user),
 ) -> Optional[int]:
     """Resolves the authorized store_id for tenant-scoped endpoints."""
     return enforce_store_scope(user, store_id)
