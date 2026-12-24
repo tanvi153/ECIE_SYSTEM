@@ -83,8 +83,8 @@ def authenticate_account(
     *,
     identifier: str,
     password: str,
-) -> MerchantAccount:
-    """Authenticates a merchant/admin by username or email."""
+) -> Account:
+    """Authenticates an admin, merchant, or customer by username or email."""
     normalized = identifier.strip().lower()
     account = (
         db.query(Account)
@@ -106,7 +106,7 @@ def authenticate_account(
 def create_session(
     db: Session,
     *,
-    account: MerchantAccount,
+    account: Account,
     ttl_hours: int = 24,
     user_agent: Optional[str] = None,
     ip_address: Optional[str] = None,
@@ -134,7 +134,7 @@ def resolve_session(
     db: Session,
     *,
     raw_token: str,
-) -> Tuple[MerchantAccount, AuthSession]:
+) -> Tuple[Account, AuthSession]:
     """Validates an opaque session token and returns `(account, session_row)`."""
     if not raw_token:
         raise UnauthorizedError("Authentication required.")
@@ -163,7 +163,7 @@ def revoke_session(db: Session, *, session_row: AuthSession) -> None:
 def revoke_session_by_id(
     db: Session,
     *,
-    account: MerchantAccount,
+    account: Account,
     session_id: UUID,
 ) -> None:
     """Revokes a specific session belonging to the authenticated account."""
@@ -177,7 +177,7 @@ def revoke_session_by_id(
     revoke_session(db, session_row=target)
 
 
-def list_account_sessions(db: Session, *, account: MerchantAccount) -> List[AuthSession]:
+def list_account_sessions(db: Session, *, account: Account) -> List[AuthSession]:
     """Lists recent sessions for the authenticated account."""
     return (
         db.query(AuthSession)
@@ -191,7 +191,7 @@ def list_account_sessions(db: Session, *, account: MerchantAccount) -> List[Auth
 def change_password(
     db: Session,
     *,
-    account: MerchantAccount,
+    account: Account,
     current_password: str,
     new_password: str,
     current_session_id: Optional[UUID] = None,

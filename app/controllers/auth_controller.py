@@ -26,7 +26,7 @@ from app.schemas.common import MessageResponse
 from app.services import auth_service
 
 
-def serialize_user(account: MerchantAccount) -> UserProfileResponse:
+def serialize_user(account: Account) -> UserProfileResponse:
     store_name = account.store.store_name if account.store is not None else None
     return UserProfileResponse(
         id=account.id,
