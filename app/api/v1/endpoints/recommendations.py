@@ -1,15 +1,12 @@
 """
-Smart Product Recommender REST API Contracts (`/api/v1/recommendations`).
-
-Protected by merchant/admin authentication. Business logic migrates in Phase 6.
+Smart Product Recommender REST API Endpoints (`/api/v1/recommendations`).
 """
 
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.v1.deps import get_current_user
-from app.core.exceptions import NotImplementedFeatureError
+from app.api.v1.deps import get_current_user, get_ml_registry
 from app.db.models import MerchantAccount
 from app.schemas.common import ErrorResponse
 from app.schemas.recommendation import (
@@ -17,6 +14,8 @@ from app.schemas.recommendation import (
     RecommendationQueryRequest,
     RecommendationResponse,
 )
+from app.services import recommender_service
+from app.services.ml_registry import MLRegistry
 
 router = APIRouter(
     prefix="/recommendations",
@@ -35,11 +34,16 @@ def get_catalog(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
     _user: MerchantAccount = Depends(get_current_user),
+    registry: MLRegistry = Depends(get_ml_registry),
 ) -> CatalogResponse:
-    raise NotImplementedFeatureError(
-        "Recommender catalog listing will be migrated in Phase 6.",
-        details={"endpoint": "recommendations.catalog", "search": search, "page": page, "page_size": page_size},
+    _, catalog_df, _ = registry.require_recommender()
+    result = recommender_service.list_catalog(
+        catalog_df,
+        search=search,
+        page=page,
+        page_size=page_size,
     )
+    return CatalogResponse(**result)
 
 
 @router.post(
@@ -50,13 +54,17 @@ def get_catalog(
 def query_recommendations(
     payload: RecommendationQueryRequest,
     _user: MerchantAccount = Depends(get_current_user),
+    registry: MLRegistry = Depends(get_ml_registry),
 ) -> RecommendationResponse:
-    raise NotImplementedFeatureError(
-        "Recommender query logic will be migrated in Phase 6.",
-        details={
-            "endpoint": "recommendations.query",
-            "mode": payload.mode,
-            "ranking": payload.ranking,
-            "top_n": payload.top_n,
-        },
+    bundle, catalog_df, asin_to_idx = registry.require_recommender()
+    result = recommender_service.query_recommendations(
+        bundle,
+        catalog_df,
+        asin_to_idx,
+        mode=payload.mode,
+        query=payload.query,
+        ranking=payload.ranking,
+        min_rating=payload.min_rating,
+        top_n=payload.top_n,
     )
+    return RecommendationResponse(**result)

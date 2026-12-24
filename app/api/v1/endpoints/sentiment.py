@@ -1,15 +1,12 @@
 """
-Sentiment Analysis & XAI REST API Contracts (`/api/v1/sentiment`).
-
-Protected by merchant/admin authentication. Business logic migrates in Phase 6.
+Sentiment Analysis & XAI REST API Endpoints (`/api/v1/sentiment`).
 """
 
 from typing import List
 
 from fastapi import APIRouter, Depends
 
-from app.api.v1.deps import get_current_user
-from app.core.exceptions import NotImplementedFeatureError
+from app.api.v1.deps import get_current_user, get_ml_registry
 from app.db.models import MerchantAccount
 from app.schemas.common import ErrorResponse
 from app.schemas.sentiment import (
@@ -17,6 +14,8 @@ from app.schemas.sentiment import (
     SentimentAnalyzeResponse,
     SentimentPreset,
 )
+from app.services import sentiment_service
+from app.services.ml_registry import MLRegistry
 
 router = APIRouter(
     prefix="/sentiment",
@@ -33,10 +32,7 @@ router = APIRouter(
 def get_presets(
     _user: MerchantAccount = Depends(get_current_user),
 ) -> List[SentimentPreset]:
-    raise NotImplementedFeatureError(
-        "Sentiment preset catalog will be migrated in Phase 6.",
-        details={"endpoint": "sentiment.presets"},
-    )
+    return [SentimentPreset(**item) for item in sentiment_service.get_presets()]
 
 
 @router.post(
@@ -47,8 +43,8 @@ def get_presets(
 def analyze_review(
     payload: SentimentAnalyzeRequest,
     _user: MerchantAccount = Depends(get_current_user),
+    registry: MLRegistry = Depends(get_ml_registry),
 ) -> SentimentAnalyzeResponse:
-    raise NotImplementedFeatureError(
-        "Sentiment & XAI inference logic will be migrated in Phase 6.",
-        details={"endpoint": "sentiment.analyze", "text_length": len(payload.text)},
-    )
+    pipeline = registry.require_sentiment_pipeline()
+    result = sentiment_service.analyze_review(payload.text, pipeline)
+    return SentimentAnalyzeResponse(**result)

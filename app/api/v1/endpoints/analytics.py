@@ -1,16 +1,13 @@
 """
-Merchant Analytics & Dashboard REST API Contracts (`/api/v1/analytics`).
-
-Routes enforce authentication and strict storefront scope (`resolve_store_scope`).
-Business logic migration runs in Phase 6 (`app.services.analytics_service`).
+Merchant Analytics & Dashboard REST API Endpoints (`/api/v1/analytics`).
 """
 
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
 
-from app.api.v1.deps import resolve_store_scope
-from app.core.exceptions import NotImplementedFeatureError
+from app.api.v1.deps import get_db, get_ml_registry, resolve_store_scope
 from app.schemas.analytics import (
     BenchmarksResponse,
     DashboardKPIs,
@@ -19,6 +16,8 @@ from app.schemas.analytics import (
     VoCResponse,
 )
 from app.schemas.common import ErrorResponse
+from app.services import analytics_service
+from app.services.ml_registry import MLRegistry
 
 router = APIRouter(
     prefix="/analytics",
@@ -34,11 +33,16 @@ router = APIRouter(
 )
 def get_dashboard(
     store_id: Optional[int] = Depends(resolve_store_scope),
+    registry: MLRegistry = Depends(get_ml_registry),
+    db: Session = Depends(get_db),
 ) -> DashboardKPIs:
-    raise NotImplementedFeatureError(
-        "Dashboard analytics logic will be migrated in Phase 6.",
-        details={"endpoint": "analytics.dashboard", "store_id": store_id},
+    data = analytics_service.get_dashboard_kpis(
+        registry.get_seller_catalog_df(),
+        registry.get_powerbi_master_df(),
+        store_id=store_id,
+        db=db,
     )
+    return DashboardKPIs(**data)
 
 
 @router.get(
@@ -49,11 +53,17 @@ def get_dashboard(
 def get_voice_of_customer(
     store_id: Optional[int] = Depends(resolve_store_scope),
     limit: int = Query(default=10, ge=1, le=50),
+    registry: MLRegistry = Depends(get_ml_registry),
+    db: Session = Depends(get_db),
 ) -> VoCResponse:
-    raise NotImplementedFeatureError(
-        "Voice of Customer logic will be migrated in Phase 6.",
-        details={"endpoint": "analytics.voice_of_customer", "store_id": store_id, "limit": limit},
+    data = analytics_service.get_voice_of_customer(
+        registry.get_seller_catalog_df(),
+        registry.get_seller_feedback(),
+        store_id=store_id,
+        limit=limit,
+        db=db,
     )
+    return VoCResponse(**data)
 
 
 @router.get(
@@ -67,18 +77,19 @@ def get_products_matrix(
     tier: Optional[Literal["hero", "standard", "at_risk"]] = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
+    registry: MLRegistry = Depends(get_ml_registry),
+    db: Session = Depends(get_db),
 ) -> ProductMatrixResponse:
-    raise NotImplementedFeatureError(
-        "Product matrix logic will be migrated in Phase 6.",
-        details={
-            "endpoint": "analytics.products",
-            "store_id": store_id,
-            "category": category,
-            "tier": tier,
-            "page": page,
-            "page_size": page_size,
-        },
+    data = analytics_service.get_products_matrix(
+        registry.get_seller_catalog_df(),
+        store_id=store_id,
+        category=category,
+        tier=tier,
+        page=page,
+        page_size=page_size,
+        db=db,
     )
+    return ProductMatrixResponse(**data)
 
 
 @router.get(
@@ -88,11 +99,15 @@ def get_products_matrix(
 )
 def get_benchmarks(
     store_id: Optional[int] = Depends(resolve_store_scope),
+    registry: MLRegistry = Depends(get_ml_registry),
+    db: Session = Depends(get_db),
 ) -> BenchmarksResponse:
-    raise NotImplementedFeatureError(
-        "Benchmark analytics logic will be migrated in Phase 6.",
-        details={"endpoint": "analytics.benchmarks", "store_id": store_id},
+    data = analytics_service.get_benchmarks(
+        registry.get_seller_catalog_df(),
+        store_id=store_id,
+        db=db,
     )
+    return BenchmarksResponse(**data)
 
 
 @router.get(
@@ -104,15 +119,13 @@ def get_macro_trends(
     category: Optional[str] = Query(default=None, max_length=255),
     year_from: Optional[int] = Query(default=None, ge=1998, le=2030),
     year_to: Optional[int] = Query(default=None, ge=1998, le=2030),
-    store_id: Optional[int] = Depends(resolve_store_scope),
+    _store_id: Optional[int] = Depends(resolve_store_scope),
+    registry: MLRegistry = Depends(get_ml_registry),
 ) -> MacroTrendsResponse:
-    raise NotImplementedFeatureError(
-        "Macro trends logic will be migrated in Phase 6.",
-        details={
-            "endpoint": "analytics.trends",
-            "store_id": store_id,
-            "category": category,
-            "year_from": year_from,
-            "year_to": year_to,
-        },
+    data = analytics_service.get_macro_trends(
+        registry.get_powerbi_master_df(),
+        category=category,
+        year_from=year_from,
+        year_to=year_to,
     )
+    return MacroTrendsResponse(**data)

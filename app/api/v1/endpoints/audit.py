@@ -1,18 +1,19 @@
 """
-Bulk Review Auditor REST API Contracts (`/api/v1/audit`).
-
-Protected by merchant/admin authentication. Business logic migrates in Phase 6.
+Bulk Review Auditor REST API Endpoints (`/api/v1/audit`).
 """
 
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi.responses import Response
 
-from app.api.v1.deps import get_current_user
-from app.core.exceptions import NotImplementedFeatureError
+from app.api.v1.deps import get_app_settings, get_current_user, get_ml_registry
+from app.core.config import Settings
 from app.db.models import MerchantAccount
 from app.schemas.audit import AuditBatchRequest, AuditBatchResponse
 from app.schemas.common import ErrorResponse
+from app.services import audit_service
+from app.services.ml_registry import MLRegistry
 
 router = APIRouter(
     prefix="/audit",
@@ -29,11 +30,11 @@ router = APIRouter(
 def audit_sample_batch(
     sentiment_filter: Literal["all", "positive", "neutral", "negative"] = Query(default="all"),
     _user: MerchantAccount = Depends(get_current_user),
+    registry: MLRegistry = Depends(get_ml_registry),
 ) -> AuditBatchResponse:
-    raise NotImplementedFeatureError(
-        "Sample bulk audit logic will be migrated in Phase 6.",
-        details={"endpoint": "audit.sample", "filter": sentiment_filter},
-    )
+    pipeline = registry.require_sentiment_pipeline()
+    result = audit_service.audit_sample_reviews(pipeline, sentiment_filter=sentiment_filter)
+    return AuditBatchResponse(**result)
 
 
 @router.post(
@@ -45,11 +46,17 @@ def audit_json_batch(
     payload: AuditBatchRequest,
     sentiment_filter: Literal["all", "positive", "neutral", "negative"] = Query(default="all"),
     _user: MerchantAccount = Depends(get_current_user),
+    registry: MLRegistry = Depends(get_ml_registry),
+    settings: Settings = Depends(get_app_settings),
 ) -> AuditBatchResponse:
-    raise NotImplementedFeatureError(
-        "Batch JSON audit logic will be migrated in Phase 6.",
-        details={"endpoint": "audit.batch", "count": len(payload.reviews), "filter": sentiment_filter},
+    pipeline = registry.require_sentiment_pipeline()
+    result = audit_service.audit_json_reviews(
+        payload.reviews,
+        pipeline,
+        sentiment_filter=sentiment_filter,
+        max_rows=settings.max_batch_rows,
     )
+    return AuditBatchResponse(**result)
 
 
 @router.post(
@@ -57,32 +64,47 @@ def audit_json_batch(
     response_model=AuditBatchResponse,
     summary="Upload a CSV, TSV, or XLSX file for batch sentiment auditing",
 )
-def audit_file_upload(
+async def audit_file_upload(
     file: UploadFile = File(...),
     text_column: Optional[str] = Form(default=None),
     sentiment_filter: Literal["all", "positive", "neutral", "negative"] = Form(default="all"),
     _user: MerchantAccount = Depends(get_current_user),
+    registry: MLRegistry = Depends(get_ml_registry),
+    settings: Settings = Depends(get_app_settings),
 ) -> AuditBatchResponse:
-    raise NotImplementedFeatureError(
-        "File upload audit logic will be migrated in Phase 6.",
-        details={
-            "endpoint": "audit.upload",
-            "filename": file.filename,
-            "text_column": text_column,
-            "filter": sentiment_filter,
-        },
+    pipeline = registry.require_sentiment_pipeline()
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    raw_bytes = await file.read(max_bytes + 1)
+    result = audit_service.audit_uploaded_file(
+        raw_bytes,
+        file.filename,
+        pipeline,
+        text_column=text_column,
+        sentiment_filter=sentiment_filter,
+        max_upload_mb=settings.max_upload_mb,
+        max_rows=settings.max_batch_rows,
     )
+    return AuditBatchResponse(**result)
 
 
 @router.post(
     "/export",
-    summary="Export audited sentiment results as a downloadable CSV",
+    summary="Export audited sentiment results as a downloadable formula-safe CSV",
 )
 def export_audit_csv(
     payload: AuditBatchRequest,
     _user: MerchantAccount = Depends(get_current_user),
-):
-    raise NotImplementedFeatureError(
-        "CSV audit export logic will be migrated in Phase 6.",
-        details={"endpoint": "audit.export", "count": len(payload.reviews)},
+    registry: MLRegistry = Depends(get_ml_registry),
+    settings: Settings = Depends(get_app_settings),
+) -> Response:
+    pipeline = registry.require_sentiment_pipeline()
+    csv_text = audit_service.export_reviews_csv(
+        payload.reviews,
+        pipeline,
+        max_rows=settings.max_batch_rows,
+    )
+    return Response(
+        content=csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="ecie_sentiment_audit_results.csv"'},
     )

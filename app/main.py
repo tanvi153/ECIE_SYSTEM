@@ -18,6 +18,7 @@ from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.db.session import dispose_db, init_db
 from app.middleware.request_logging import RequestLoggingMiddleware
+from app.services.ml_registry import MLRegistry
 
 OPENAPI_TAGS = [
     {"name": "Health", "description": "Service liveness and dependency readiness probes."},
@@ -40,6 +41,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         application.state.settings = app_settings
         application.state.db_engine = init_db(app_settings.database_url)
+        registry = MLRegistry(app_settings)
+        if app_settings.app_env != "testing":
+            registry.load_all()
+        application.state.registry = registry
         logger.info(
             "Starting %s v%s [env=%s, mode=%s, db=%s]",
             app_settings.app_name,
@@ -51,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            registry.clear()
             dispose_db()
             logger.info("Shutting down %s", app_settings.app_name)
 

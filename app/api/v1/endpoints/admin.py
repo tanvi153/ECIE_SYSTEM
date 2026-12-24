@@ -1,18 +1,17 @@
 """
-Platform Administrator REST API Contracts (`/api/v1/admin`).
-
-Strictly restricted to `role == 'admin'`. Business logic migrates in Phase 6.
+Platform Administrator REST API Endpoints (`/api/v1/admin`).
 """
 
 from typing import List
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.v1.deps import require_admin
-from app.core.exceptions import NotImplementedFeatureError
+from app.api.v1.deps import get_ml_registry, require_admin
 from app.db.models import MerchantAccount
 from app.schemas.analytics import AdminOverviewResponse, StoreOption
 from app.schemas.common import ErrorResponse
+from app.services import analytics_service
+from app.services.ml_registry import MLRegistry
 
 router = APIRouter(
     prefix="/admin",
@@ -28,11 +27,14 @@ router = APIRouter(
 )
 def get_admin_overview(
     _admin: MerchantAccount = Depends(require_admin),
+    registry: MLRegistry = Depends(get_ml_registry),
 ) -> AdminOverviewResponse:
-    raise NotImplementedFeatureError(
-        "Admin overview logic will be migrated in Phase 6.",
-        details={"endpoint": "admin.overview"},
+    data = analytics_service.get_admin_overview(
+        registry.get_seller_catalog_df(),
+        registry.get_powerbi_master_df(),
+        sentiment_classes=registry.get_sentiment_classes(),
     )
+    return AdminOverviewResponse(**data)
 
 
 @router.get(
@@ -43,8 +45,10 @@ def get_admin_overview(
 def list_admin_stores(
     search: str | None = Query(default=None, max_length=100),
     _admin: MerchantAccount = Depends(require_admin),
+    registry: MLRegistry = Depends(get_ml_registry),
 ) -> List[StoreOption]:
-    raise NotImplementedFeatureError(
-        "Admin store listing logic will be migrated in Phase 6.",
-        details={"endpoint": "admin.stores", "search": search},
+    stores = analytics_service.list_monitored_stores(
+        registry.get_seller_catalog_df(),
+        search=search,
     )
+    return [StoreOption(**item) for item in stores]

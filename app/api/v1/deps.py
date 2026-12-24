@@ -13,6 +13,7 @@ from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.db.models import AuthSession, MerchantAccount
 from app.db.session import get_db as _get_db
 from app.services.auth_service import enforce_store_scope, resolve_session
+from app.services.ml_registry import MLRegistry
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,16 @@ def get_app_settings(request: Request) -> Settings:
 def get_db() -> Generator[Session, None, None]:
     """Yields a transactional SQLAlchemy Session from the shared pool."""
     yield from _get_db()
+
+
+def get_ml_registry(request: Request) -> MLRegistry:
+    """Returns the app-scoped MLRegistry holding loaded models & snapshots."""
+    registry = getattr(request.app.state, "registry", None)
+    if registry is None:
+        settings = get_app_settings(request)
+        registry = MLRegistry(settings)
+        request.app.state.registry = registry
+    return registry
 
 
 def _extract_raw_token(request: Request, settings: Settings) -> Optional[str]:

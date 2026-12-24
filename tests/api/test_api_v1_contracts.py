@@ -199,18 +199,24 @@ def test_rbac_and_store_tenant_isolation(api_env):
     assert cross_store.status_code == 403
     assert cross_store.json()["error"]["code"] == "forbidden"
 
-    # Merchant querying own store passes auth -> hits Phase 6 501 stub
+    # Merchant querying own store passes auth -> returns real dashboard KPIs
     own_store = client.get("/api/v1/analytics/dashboard")
-    assert own_store.status_code == 501
-    assert own_store.json()["error"]["details"]["store_id"] == 1
+    assert own_store.status_code == 200
+    assert own_store.json()["store_id"] == 1
+    assert own_store.json()["store_name"] == "Anker Direct"
+    assert own_store.json()["total_reviews"] > 0
 
     # Admin can access admin endpoints and any store_id
     client.post("/api/v1/auth/logout")
     admin_login = _login(client, "platform_admin", "AdminPass#123")
     assert admin_login.status_code == 200
     assert admin_login.json()["redirect_to"] == "/admin/overview"
-    assert client.get("/api/v1/admin/overview").status_code == 501
-    assert client.get("/api/v1/analytics/dashboard?store_id=2").status_code == 501
+    overview = client.get("/api/v1/admin/overview")
+    assert overview.status_code == 200
+    assert overview.json()["monitored_stores"] == 25
+    sony_dash = client.get("/api/v1/analytics/dashboard?store_id=2")
+    assert sony_dash.status_code == 200
+    assert sony_dash.json()["store_id"] == 2
 
 
 def test_pydantic_input_validation_on_domain_endpoints(api_env):
@@ -224,9 +230,34 @@ def test_pydantic_input_validation_on_domain_endpoints(api_env):
     assert client.get("/api/v1/audit/sample?sentiment_filter=invalid").status_code == 422
     assert client.post("/api/v1/audit/batch", json={"reviews": []}).status_code == 422
 
-    # Valid payloads reach Phase 6 501 contract cleanly
-    assert client.post("/api/v1/sentiment/analyze", json={"text": "Great battery life!"}).status_code == 501
-    assert client.post("/api/v1/recommendations/query", json={"query": "ice maker", "top_n": 5}).status_code == 501
+    # Valid payloads return real 200 responses from migrated Phase 6 services
+    sent = client.post("/api/v1/sentiment/analyze", json={"text": "Great battery life!"})
+    assert sent.status_code == 200
+    assert sent.json()["sentiment"] in ("positive", "negative", "neutral")
+
+    rec = client.post("/api/v1/recommendations/query", json={"query": "ice maker", "top_n": 5})
+    assert rec.status_code == 200
+    assert len(rec.json()["recommendations"]) == 5
+
+    sample = client.get("/api/v1/audit/sample")
+    assert sample.status_code == 200
+    assert sample.json()["summary"]["total_reviews"] == 25
+
+    voc = client.get("/api/v1/analytics/voice-of-customer")
+    assert voc.status_code == 200
+    assert len(voc.json()["recent_negative_feedback"]) > 0
+
+    products = client.get("/api/v1/analytics/products?page=1&page_size=5")
+    assert products.status_code == 200
+    assert len(products.json()["products"]) <= 5
+
+    benchmarks = client.get("/api/v1/analytics/benchmarks")
+    assert benchmarks.status_code == 200
+    assert len(benchmarks.json()["price_tiers"]) == 4
+
+    trends = client.get("/api/v1/analytics/trends?year_from=2018&year_to=2023")
+    assert trends.status_code == 200
+    assert len(trends.json()["yearly_trends"]) > 0
 
 
 def test_openapi_exposes_all_v1_routes(api_env):
