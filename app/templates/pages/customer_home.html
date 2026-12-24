@@ -1,0 +1,48 @@
+{% extends "layouts/customer.html" %}
+{% block title %}Home | E-CIE Shopper Guide{% endblock %}
+
+{% block content %}
+<section class="hero-search-card">
+  <h2>Welcome, {{ current_user.full_name }}</h2>
+  <p>Before you buy, check what real reviewers loved, what went wrong, and whether stronger-rated alternatives exist.</p>
+  <form id="home-search-form" class="hero-search-row" action="/customer/explore" method="get">
+    <input id="home-search-input" name="search" type="search" class="form-input" placeholder="Search by product name, category, or ASIN (e.g. Electronics, B01G8JO5F2)...">
+    <button type="submit" class="btn btn-primary">Search Products</button>
+  </form>
+  <p id="home-catalog-meta" style="margin:12px 0 0;font-size:12px;color:var(--text-muted);"></p>
+</section>
+
+<div id="customer-home-error" class="mt-16"></div>
+
+<section class="mt-20">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <h3 style="margin:0;font-size:16px;">Popular Categories</h3>
+    <a href="/customer/explore" style="font-size:12.5px;font-weight:600;">Browse all &rarr;</a>
+  </div>
+  <div id="home-categories" class="category-grid"><div class="empty-state">Loading categories...</div></div>
+</section>
+
+<section class="mt-20">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div>
+      <h3 style="margin:0;font-size:16px;">Hero Product Recommendations</h3>
+      <p class="card-sub" style="margin:2px 0 0;">High review volume with &ge; 4.0&#9733; average rating and &ge; 75% positive sentiment.</p>
+    </div>
+  </div>
+  <div id="home-hero-grid" class="product-grid"><div class="empty-state">Loading hero products...</div></div>
+</section>
+
+<section class="mt-20">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div>
+      <h3 style="margin:0;font-size:16px;">Top-Rated Products</h3>
+      <p class="card-sub" style="margin:2px 0 0;">Highest-rated reviewed products with at least 25 historical reviews.</p>
+    </div>
+  </div>
+  <div id="home-top-grid" class="product-grid"><div class="empty-state">Loading top-rated products...</div></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/customer_home.js"></script>
+{% endblock %}

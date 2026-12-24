@@ -1,0 +1,18 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle navigation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <h1 class="topbar-title">{{ page_title | default('Discover Products') }}</h1>
+  </div>
+
+  <div class="topbar-right">
+    <span class="store-pill">Customer Guide</span>
+    {% if current_user %}
+      <a href="/customer/profile" class="user-chip" style="text-decoration:none;">
+        <span class="avatar">{{ current_user.full_name[:2] | upper }}</span>
+        <span>{{ current_user.full_name }}</span>
+      </a>
+    {% endif %}
+  </div>
+</header>

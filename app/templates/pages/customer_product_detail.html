@@ -1,0 +1,64 @@
+{% extends "layouts/customer.html" %}
+{% block title %}Product Review Analysis | E-CIE Shopper Guide{% endblock %}
+
+{% block content %}
+<div id="prod-analysis-root" data-asin="{{ parent_asin }}"></div>
+<div id="prod-analysis-error"></div>
+
+<div class="page-header">
+  <div>
+    <h2 id="pa-title">Loading product analysis...</h2>
+    <p id="pa-subtitle"></p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/customer/explore" class="btn btn-secondary">Back to Explore</a>
+    <a id="pa-alts-link" href="/customer/recommendations?asin={{ parent_asin }}" class="btn btn-primary">Hero Alternatives</a>
+  </div>
+</div>
+
+<section class="grid-4" id="pa-kpis"></section>
+
+<section class="card mt-16">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div>
+      <h3 class="card-title" style="margin:0;">Customer Sentiment Split</h3>
+      <p id="pa-sentiment-caption" class="card-sub" style="margin:2px 0 0;"></p>
+    </div>
+    <span id="pa-source-badge" class="badge badge-info"></span>
+  </div>
+  <div id="pa-sentiment-bar" class="sentiment-bar"></div>
+  <div id="pa-sentiment-legend" style="display:flex;gap:18px;font-size:12.5px;color:var(--text-secondary);flex-wrap:wrap;"></div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">What Customers Appreciate</h3>
+    <p class="card-sub">Frequent terms extracted from real positive reviews.</p>
+    <div id="pa-pos-themes" style="display:flex;gap:8px;flex-wrap:wrap;"><div class="empty-state">Loading...</div></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Common Customer Complaints</h3>
+    <p class="card-sub">Frequent terms extracted from real negative reviews.</p>
+    <div id="pa-neg-themes" style="display:flex;gap:8px;flex-wrap:wrap;"><div class="empty-state">Loading...</div></div>
+  </div>
+</section>
+
+<section class="grid-2 mt-16">
+  <div class="card">
+    <h3 class="card-title">Representative Positive Reviews</h3>
+    <p class="card-sub">Real helpful reviews from historical Amazon records.</p>
+    <div id="pa-pos-reviews"><div class="empty-state">Loading reviews...</div></div>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Representative Critical Reviews</h3>
+    <p class="card-sub">Real critical reviews highlighting potential downsides.</p>
+    <div id="pa-neg-reviews"><div class="empty-state">Loading reviews...</div></div>
+  </div>
+</section>
+
+<div id="pa-disclaimer" class="disclaimer-note mt-16"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/customer_product_detail.js"></script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "layouts/customer.html" %}
+{% block title %}Explore Products | E-CIE Shopper Guide{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Explore Products</h2>
+    <p>Filter reviewed products by category, rating, and catalog price range to inspect real customer sentiment.</p>
+  </div>
+</div>
+
+<div id="explore-error"></div>
+
+<section class="card">
+  <form id="explore-filter-form" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <div style="flex:2;min-width:200px;">
+      <label class="form-label" for="exp-search">Keyword / ASIN</label>
+      <input id="exp-search" type="search" class="form-input" placeholder="Search title, category, or ASIN...">
+    </div>
+    <div style="min-width:170px;">
+      <label class="form-label" for="exp-category">Category</label>
+      <select id="exp-category" class="form-input">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+    <div style="min-width:120px;">
+      <label class="form-label" for="exp-min-rating">Min Rating</label>
+      <select id="exp-min-rating" class="form-input">
+        <option value="">Any</option>
+        <option value="4.5">4.5★+</option>
+        <option value="4.0">4.0★+</option>
+        <option value="3.5">3.5★+</option>
+        <option value="3.0">3.0★+</option>
+      </select>
+    </div>
+    <div style="width:105px;">
+      <label class="form-label" for="exp-min-price">Min $</label>
+      <input id="exp-min-price" type="number" class="form-input" min="0" step="1" placeholder="0">
+    </div>
+    <div style="width:105px;">
+      <label class="form-label" for="exp-max-price">Max $</label>
+      <input id="exp-max-price" type="number" class="form-input" min="0" step="1" placeholder="500">
+    </div>
+    <div style="min-width:165px;">
+      <label class="form-label" for="exp-sort">Sort By</label>
+      <select id="exp-sort" class="form-input">
+        <option value="most_reviewed">Most Reviewed</option>
+        <option value="top_rated">Top Rated</option>
+        <option value="highest_sentiment">Highest Positive %</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <button id="exp-reset-btn" type="button" class="btn btn-secondary">Reset</button>
+  </form>
+</section>
+
+<div id="explore-summary" style="margin:14px 0 10px;font-size:12.5px;color:var(--text-muted);"></div>
+<div id="explore-grid" class="product-grid"><div class="empty-state">Loading products...</div></div>
+<div id="explore-pagination" class="pagination-bar mt-16"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/customer_explore.js"></script>
+{% endblock %}

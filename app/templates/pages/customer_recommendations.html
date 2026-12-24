@@ -1,0 +1,66 @@
+{% extends "layouts/customer.html" %}
+{% block title %}Hero Recommendations | E-CIE Shopper Guide{% endblock %}
+
+{% block content %}
+<div id="hero-rec-root" data-initial-asin="{{ initial_asin | default('') }}"></div>
+
+<div class="page-header">
+  <div>
+    <h2>Hero Alternative Recommendations</h2>
+    <p>Compare any product against similar alternatives ranked by relevance, rating, sentiment, and review volume.</p>
+  </div>
+  <a href="/customer/explore" class="btn btn-secondary">Explore Catalog</a>
+</div>
+
+<div id="hero-rec-error"></div>
+
+<section class="card">
+  <form id="hero-rec-form" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <div style="flex:1;min-width:220px;">
+      <label class="form-label" for="hr-asin-input">Product ASIN</label>
+      <input id="hr-asin-input" type="text" class="form-input" placeholder="e.g. B01G8JO5F2" required>
+    </div>
+    <div style="width:130px;">
+      <label class="form-label" for="hr-top-n">Alternatives</label>
+      <select id="hr-top-n" class="form-input">
+        <option value="3">Top 3</option>
+        <option value="5" selected>Top 5</option>
+        <option value="8">Top 8</option>
+        <option value="10">Top 10</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Compare Alternatives</button>
+  </form>
+  <p style="margin:10px 0 0;font-size:12px;color:var(--text-muted);">
+    Not sure which ASIN to check? Pick a product from <a href="/customer/explore">Explore Products</a> and click <strong>Alternatives</strong>.
+  </p>
+</section>
+
+<section id="hr-target-section" class="card mt-16 hidden">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+    <div>
+      <span class="badge badge-neutral">Selected Product</span>
+      <h3 id="hr-target-title" class="card-title" style="margin:8px 0 4px;"></h3>
+      <p id="hr-target-meta" class="card-sub" style="margin:0;"></p>
+    </div>
+    <a id="hr-target-analyze" href="#" class="btn btn-secondary btn-sm">Read Review Analysis</a>
+  </div>
+</section>
+
+<section id="hr-alts-section" class="mt-20 hidden">
+  <h3 style="margin:0 0 12px;font-size:16px;">Recommended Alternatives</h3>
+  <div id="hr-alts-grid" class="product-grid"></div>
+</section>
+
+<section id="hr-compare-section" class="card mt-20 hidden">
+  <h3 class="card-title">Side-by-Side Comparison</h3>
+  <p class="card-sub">Compare rating, positive sentiment, review volume, and catalog price at a glance.</p>
+  <div id="hr-compare-table" class="table-wrap"></div>
+</section>
+
+<div id="hr-note" class="disclaimer-note mt-16 hidden"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/customer_recommendations.js"></script>
+{% endblock %}

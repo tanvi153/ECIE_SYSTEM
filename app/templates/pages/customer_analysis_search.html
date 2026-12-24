@@ -1,0 +1,21 @@
+{% extends "layouts/customer.html" %}
+{% block title %}Product Analysis | E-CIE Shopper Guide{% endblock %}
+
+{% block content %}
+<section class="hero-search-card">
+  <h2>Analyze a Product Before You Buy</h2>
+  <p>Search any reviewed product to inspect its star rating, positive vs. negative review split, praised features, common complaints, and real review excerpts.</p>
+  <form id="analysis-search-form" class="hero-search-row">
+    <input id="analysis-search-input" type="search" class="form-input" placeholder="Search product name, category, or ASIN (e.g. B01G8JO5F2)...">
+    <button type="submit" class="btn btn-primary">Find Products</button>
+  </form>
+</section>
+
+<div id="analysis-search-error" class="mt-16"></div>
+<div id="analysis-results-label" style="margin:16px 0 10px;font-size:13px;color:var(--text-muted);"></div>
+<div id="analysis-results-grid" class="product-grid"><div class="empty-state">Loading popular reviewed products...</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/customer_analysis_search.js"></script>
+{% endblock %}

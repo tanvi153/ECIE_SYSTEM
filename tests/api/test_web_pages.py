@@ -39,6 +39,17 @@ MERCHANT_PATHS = [
     "/merchant/settings",
 ]
 
+CUSTOMER_PATHS = [
+    "/customer/home",
+    "/customer/explore",
+    "/customer/analysis",
+    "/customer/products/B01G8JO5F2",
+    "/customer/products/B01G8JO5F2/alternatives",
+    "/customer/recommendations",
+    "/customer/profile",
+    "/customer/settings",
+]
+
 LEGACY_MERCHANT_REDIRECTS = [
     ("/dashboard", "/merchant/dashboard"),
     ("/voice-of-customer", "/merchant/voice-of-customer"),
@@ -115,7 +126,7 @@ def web_client():
 
 
 def test_unauthenticated_pages_redirect_to_login(web_client: TestClient):
-    for path in ["/"] + ADMIN_PATHS + MERCHANT_PATHS + [src for src, _ in LEGACY_MERCHANT_REDIRECTS]:
+    for path in ["/"] + ADMIN_PATHS + MERCHANT_PATHS + CUSTOMER_PATHS + [src for src, _ in LEGACY_MERCHANT_REDIRECTS]:
         resp = web_client.get(path, follow_redirects=False)
         assert resp.status_code == 302, f"{path} should redirect unauthenticated users"
         assert resp.headers["location"].startswith("/login")
@@ -227,3 +238,50 @@ def test_customer_blocked_from_admin_and_merchant_html_pages(web_client: TestCli
         resp = web_client.get(path)
         assert resp.status_code == 403
         assert "Merchant Access Required" in resp.text
+
+
+def test_customer_portal_pages_render_and_isolate_other_roles(web_client: TestClient):
+    reg = web_client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Dana Shopper",
+            "username": "dana_shopper",
+            "email": "dana@ecie.test",
+            "password": "StrongPassword#1",
+        },
+    )
+    assert reg.status_code == 201
+    assert reg.json()["redirect_to"] == "/customer/home"
+
+    root = web_client.get("/", follow_redirects=False)
+    assert root.status_code == 302
+    assert root.headers["location"] == "/customer/home"
+
+    assert web_client.get("/profile", follow_redirects=False).headers["location"] == "/customer/profile"
+    assert web_client.get("/settings", follow_redirects=False).headers["location"] == "/customer/settings"
+
+    for path, expected in [
+        ("/customer/home", "Welcome, Dana Shopper"),
+        ("/customer/explore", "Explore Products"),
+        ("/customer/analysis", "Analyze a Product Before You Buy"),
+        ("/customer/products/B01G8JO5F2", "Customer Sentiment Split"),
+        ("/customer/products/B01G8JO5F2/alternatives", "Hero Alternative Recommendations"),
+        ("/customer/recommendations?asin=B01G8JO5F2", "Side-by-Side Comparison"),
+        ("/customer/profile", "My Profile"),
+        ("/customer/settings", "Account Settings &amp; Security"),
+    ]:
+        page = web_client.get(path)
+        assert page.status_code == 200, f"{path} failed to render"
+        assert expected in page.text
+        assert "E-CIE Shopper" in page.text
+        assert "/admin/" not in page.text
+        assert "/merchant/" not in page.text
+
+    # Merchant and Admin blocked from Customer HTML pages
+    for username, pwd in [("merchant1", "MerchantPass#123"), ("admin1", "AdminPass#123")]:
+        web_client.post("/api/v1/auth/logout")
+        assert web_client.post("/api/v1/auth/login", json={"identifier": username, "password": pwd}).status_code == 200
+        for c_path in CUSTOMER_PATHS:
+            resp = web_client.get(c_path)
+            assert resp.status_code == 403, f"{username} must get 403 on {c_path}"
+            assert "Customer Account Required" in resp.text

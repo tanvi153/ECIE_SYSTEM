@@ -5,7 +5,7 @@ Every protected page redirects unauthenticated browsers to `/login?next=<path>`
 and enforces strict role-based access control independently on the backend:
     - ADMIN:    `/admin/*` (no merchant AI tools)
     - MERCHANT: `/merchant/*` (assigned storefront scope)
-    - CUSTOMER: `/customer/*` (introduced in Phase F)
+    - CUSTOMER: `/customer/*` (consumer product discovery & review analysis)
 """
 
 from pathlib import Path
@@ -148,6 +148,30 @@ def _render_merchant(
         allowed_roles=(UserRole.MERCHANT.value,),
         forbidden_title="Merchant Access Required",
         forbidden_message="Your account does not have permission to access the Merchant Portal.",
+        extra_context=extra_context,
+    )
+
+
+def _render_customer(
+    request: Request,
+    *,
+    template_name: str,
+    active_page: str,
+    page_title: str,
+    db: Session,
+    settings: Settings,
+    extra_context: Optional[dict] = None,
+):
+    return _render_protected(
+        request,
+        template_name=template_name,
+        active_page=active_page,
+        page_title=page_title,
+        db=db,
+        settings=settings,
+        allowed_roles=(UserRole.CUSTOMER.value,),
+        forbidden_title="Customer Account Required",
+        forbidden_message="This consumer product discovery view is scoped to individual customer accounts.",
         extra_context=extra_context,
     )
 
@@ -441,6 +465,123 @@ def merchant_settings_page(request: Request, db: Session = Depends(get_db), sett
         request,
         template_name="pages/settings.html",
         active_page="settings",
+        page_title="Settings",
+        db=db,
+        settings=settings,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Individual Customer Portal (`/customer/*`) — CUSTOMER only
+# ---------------------------------------------------------------------------
+@router.get("/customer/home", response_class=HTMLResponse)
+def customer_home_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_customer(
+        request,
+        template_name="pages/customer_home.html",
+        active_page="customer_home",
+        page_title="Discover Products",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/customer/explore", response_class=HTMLResponse)
+def customer_explore_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_customer(
+        request,
+        template_name="pages/customer_explore.html",
+        active_page="customer_explore",
+        page_title="Explore Products",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/customer/analysis", response_class=HTMLResponse)
+def customer_analysis_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_customer(
+        request,
+        template_name="pages/customer_analysis_search.html",
+        active_page="customer_analysis",
+        page_title="Product Analysis",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/customer/products/{parent_asin}/alternatives", response_class=HTMLResponse)
+def customer_product_alternatives_page(
+    parent_asin: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+):
+    return _render_customer(
+        request,
+        template_name="pages/customer_recommendations.html",
+        active_page="customer_recommendations",
+        page_title="Hero Recommendations",
+        db=db,
+        settings=settings,
+        extra_context={"initial_asin": parent_asin},
+    )
+
+
+@router.get("/customer/products/{parent_asin}", response_class=HTMLResponse)
+def customer_product_detail_page(
+    parent_asin: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+):
+    return _render_customer(
+        request,
+        template_name="pages/customer_product_detail.html",
+        active_page="customer_analysis",
+        page_title="Product Review Analysis",
+        db=db,
+        settings=settings,
+        extra_context={"parent_asin": parent_asin},
+    )
+
+
+@router.get("/customer/recommendations", response_class=HTMLResponse)
+def customer_recommendations_page(
+    request: Request,
+    asin: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+):
+    return _render_customer(
+        request,
+        template_name="pages/customer_recommendations.html",
+        active_page="customer_recommendations",
+        page_title="Hero Recommendations",
+        db=db,
+        settings=settings,
+        extra_context={"initial_asin": asin or ""},
+    )
+
+
+@router.get("/customer/profile", response_class=HTMLResponse)
+def customer_profile_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_customer(
+        request,
+        template_name="pages/customer_profile.html",
+        active_page="customer_profile",
+        page_title="My Profile",
+        db=db,
+        settings=settings,
+    )
+
+
+@router.get("/customer/settings", response_class=HTMLResponse)
+def customer_settings_page(request: Request, db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)):
+    return _render_customer(
+        request,
+        template_name="pages/customer_settings.html",
+        active_page="customer_settings",
         page_title="Settings",
         db=db,
         settings=settings,
